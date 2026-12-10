@@ -395,7 +395,7 @@ a{color:var(--blue-ink);font-weight:700}
 .petbtn{display:block;width:12rem;max-width:70%;margin:.4rem auto 0;padding:0;border:0;background:none;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .petbtn{position:relative;aspect-ratio:367.2/338.9}
 .petbtn svg{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:100%;height:auto;overflow:visible;pointer-events:none}
-.petbtn svg.m-feliz{width:99.3%}.petbtn svg.m-alerta{width:38.6%}.petbtn svg.m-sentado{width:77.3%}
+.petbtn svg.m-feliz{width:99.3%}.petbtn svg.m-alerta{width:38.6%}.petbtn svg.m-sentado{width:77.3%}.petbtn svg.m-echado{width:90.5%}
 .petbtn:focus:not(:focus-visible){outline:none}
 .petbtn:active{cursor:grabbing}
 .petbtn.purr svg{animation:purr .12s linear 8}
@@ -714,6 +714,7 @@ function petSave(){store.set("tc_pet",JSON.stringify(pet))}
 function loveToday(){return pet.day===ymd(today0())?Math.min(100,pet.love):0}
 function factHtml(){if(pet.last<0)return T('<span class="bubble">Prrr…</span><p class="factx">Acaríciame y te cuento algo útil sobre tu plata.</p>');
   return T('<span class="bubble">Prrr… ¿sabías que…?</span><p class="factx">')+esc(FACTS[pet.last])+'</p>'}
+function petPose(p){return MI[p==="feliz"?"echado":p]}
 function michiMood(){var worst=null,subN=null,subName="",has=false,t=today0();
   model.cards.forEach(function(k){if(!k.data)return;has=true;var c=k.data;if(recommended(c)<=0)return;var due=nextDue(c.dia);if(c.paid===ymd(due))return;
     var n=daysBetween(due,t);if(worst===null||n<worst)worst=n});
@@ -724,7 +725,7 @@ function michiMood(){var worst=null,subN=null,subName="",has=false,t=today0();
   return {p:"feliz",t:T("¡Todo al día! Michi está feliz.")}}
 function viewMichi(){var lv=loveToday(),seen=pet.seen.slice().sort(function(a,b){return a-b});
   var h=T('<h2 class="pethd">Cuida a Michi</h2><p class="muted">Acarícialo y te cuenta un dato.</p>')+
-   T('<div class="card petroom"><button type="button" class="petbtn" id="petbtn" data-a="pet" aria-label="Acariciar a Michi">')+MI[michiMood().p]+'</button><div class="hearts" id="hearts" aria-hidden="true"></div>'+
+   T('<div class="card petroom"><button type="button" class="petbtn" id="petbtn" data-a="pet" aria-label="Acariciar a Michi">')+petPose(michiMood().p)+'</button><div class="hearts" id="hearts" aria-hidden="true"></div>'+
    T('<div class="love"><span>Cariño de hoy</span><span class="lbar" role="img" aria-label="Cariño de hoy: ')+lv+T(' por ciento"><i id="lbar" style="width:')+lv+'%"></i></span></div>'+
    '<span class="mood '+michiMood().p+'" id="petmood">'+esc(michiMood().t)+'</span></div>'+
    '<div class="card factcard" id="fact" aria-live="polite">'+factHtml()+'</div>'+
@@ -756,8 +757,8 @@ function doPet(){var now=Date.now();if(doPet.t&&now-doPet.t<900)return;doPet.t=n
   var k=pool[Math.floor(Math.random()*pool.length)];if(pet.seen.indexOf(k)<0)pet.seen.push(k);
   var d=ymd(today0());if(pet.day!==d){pet.day=d;pet.love=0}pet.love=Math.min(100,pet.love+20);pet.n++;pet.last=k;petSave();
   var b=$("#petbtn"),f=$("#fact"),lb=$("#lbar"),hs=$("#hearts"),pc=$("#petcount");if(!b)return;
-  b.innerHTML=MI.feliz;michiDilate(1300);b.classList.remove("purr");void b.offsetWidth;b.classList.add("purr");
-  clearTimeout(doPet.h);doPet.h=setTimeout(function(){var x=$("#petbtn");if(x){x.innerHTML=MI[michiMood().p];michiEyes.start()}},1400);
+  b.innerHTML=MI.echado;michiDilate(1300);b.classList.remove("purr");void b.offsetWidth;b.classList.add("purr");
+  clearTimeout(doPet.h);doPet.h=setTimeout(function(){var x=$("#petbtn");if(x){x.innerHTML=petPose(michiMood().p);michiEyes.start()}},1400);
   if(f){f.innerHTML=factHtml();f.classList.remove("new");void f.offsetWidth;f.classList.add("new")}
   if(lb)lb.style.width=loveToday()+"%";if(lb&&lb.parentNode)lb.parentNode.setAttribute("aria-label",T("Cariño de hoy: ")+loveToday()+T(" por ciento"));
   if(pc)pc.innerHTML=T('Datos extra: <b>')+pet.seen.length+T(' de ')+FACTS.length+'</b>';
