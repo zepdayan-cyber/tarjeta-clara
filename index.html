@@ -787,10 +787,7 @@ function heroZero(c){
    (c.example?'':T('<button class="btn alt" data-tab="cargar" style="margin-top:.6rem">Subir otra foto o cambiar mis datos</button>'))+'</div>'}
 function viewInicioCard(){
   var c=state.card;
-  if(!c)return T('<div class="card hero"><h2>Agrega tu tarjeta</h2><p>Ten a la mano tu estado de cuenta.</p>')+
-   T('<button class="btn" data-tab="cargar">Agregar mi tarjeta</button>')+
-   T('<button class="btn alt" data-a="sadd">Anotar una suscripción</button></div>')+
-   T('<p class="foot">Información general para Perú. No reemplaza a tu banco.</p>');
+  if(!c)return T('<p class="foot">Información general para Perú. No reemplaza a tu banco.</p>');
   var due=nextDue(c.dia),n=daysBetween(due,today0()),rec=recommended(c);
   var zero=rec<=0,paid=!zero&&c.paid===ymd(due);
   var tone=zero||paid?"ok":n<=1?"bad":n<=5?"warn":"ok",label=zero?T("Sin pago este mes"):paid?T("Pagado"):n===0?T("¡Paga hoy!"):n===1?T("Paga mañana"):n<=5?T("Pronto"):T("Con tiempo"),mark=zero||paid?"✔":n<=1?"!":n<=5?"•":"✔";
