@@ -901,12 +901,12 @@ function openWelcome(){if($("#welcome"))return;var p=profile||{};
     var from=shown,t0=performance.now();(function step(t){var k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);show(from+(goal-from)*e);if(k<1)anim=requestAnimationFrame(step)})(t0)}
   function layout(){W=wrap.clientWidth;var H=wrap.scrollHeight;tail.setAttribute("width",W);tail.setAttribute("height",H);tail.setAttribute("viewBox","0 0 "+W+" "+H);
     var s=box(slot),cw=cat.offsetWidth,ch=cat.offsetHeight,cx=s.r-cw,cy=s.b-ch;cat.style.transform="translate("+cx.toFixed(1)+"px,"+cy.toFixed(1)+"px)";
-    var m=Math.max(13,(W-336)/2-14),side=W-m,rx=cx+cw*142/160,ry=cy+ch*.7;
-    var d="M"+rx+" "+ry+" C"+(rx+24)+" "+(ry-2)+" "+side+" "+(ry-8)+" "+side+" "+(ry+45);
+    var m=Math.max(16,(W-336)/2-11),side=W-m,rx=cx+cw*142/160,ry=cy+ch*.7;
+    var d="M"+rx.toFixed(1)+" "+ry.toFixed(1)+" C"+(rx+(side-rx)*.75).toFixed(1)+" "+(ry-2).toFixed(1)+" "+side+" "+(ry+14).toFixed(1)+" "+side+" "+(ry+70).toFixed(1);
     secs.forEach(function(sec,k){var ks=[].slice.call(sec.children).filter(function(x){return x.offsetHeight&&!x.classList.contains("wslot")}),endY=box(ks[ks.length-1]).b+34;
-      d+=" L"+side+" "+endY;meas.setAttribute("d",d);stops[k]=meas.getTotalLength();
-      if(k<secs.length-1){var nx=secs[k+1].querySelector(".wbox,h1,.btn"),nt=box(nx).t,gap=nt-endY,other=side===m?W-m:m,y1=endY+gap*.25,y2=endY+gap*.6;
-        d+=" L"+side+" "+y1+" C"+side+" "+(y1+gap*.25)+" "+other+" "+(y2-gap*.1)+" "+other+" "+(y2+gap*.15);side=other}});
+      d+=" L"+side+" "+endY.toFixed(1);meas.setAttribute("d",d);stops[k]=meas.getTotalLength();
+      if(k<secs.length-1){var nx=secs[k+1].querySelector(".wbox,h1,.btn"),nt=box(nx).t,other=side===m?W-m:m,y1=endY+12,y2=Math.max(y1+80,nt-8),kk=(y2-y1)*.62;
+        d+=" L"+side+" "+y1.toFixed(1)+" C"+side+" "+(y1+kk).toFixed(1)+" "+other+" "+(y2-kk).toFixed(1)+" "+other+" "+y2.toFixed(1);side=other}});
     path.setAttribute("d",d);len=path.getTotalLength();path.style.strokeDasharray=len+" "+len;show(stops[stage])}
   function grow(k){if(k<=stage||!len)return;stage=k;animTo(stops[k],900)}
   w._grow=grow;
