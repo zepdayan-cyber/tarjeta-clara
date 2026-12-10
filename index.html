@@ -92,6 +92,10 @@ ul.clean{padding-left:1.3rem;margin:.4rem 0}
 ul.clean li{margin:.5rem 0}
 a{color:#0B4DB5}
 .foot{font-size:.95rem;color:var(--muted);margin:1.5rem 0 0}
+.syncbar:empty{display:none}
+.foot{color:#4A4458}
+.calhd{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.calhd h3{flex:1;text-align:center;margin:0}
+.calbtn{width:2.8rem;height:2.8rem;border-radius:12px;border:2px solid var(--line,#E6DCC8);background:#fff;color:var(--brand);font-size:1.6rem;font-weight:800;line-height:1;cursor:pointer}.calbtn:disabled{opacity:.3;cursor:default}
 .spin{display:inline-block;width:1.2rem;height:1.2rem;border:3px solid var(--primary);border-top-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-.2rem;margin-right:.4rem}
 @keyframes s{to{transform:rotate(360deg)}}
 #toast{position:fixed;left:50%;bottom:calc(5.5rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1B2430;color:#fff;padding:.7rem 1.2rem;border-radius:12px;z-index:9;display:none;max-width:90vw;text-align:center}
@@ -457,6 +461,7 @@ h1,h2,.pk,.vcard b,.subrow .tx b,.subrow .tx small,.rem b,.amt b,.factx{overflow
 .tip .mi{width:3rem;flex:none}
 .tip p{margin:0;flex:1 1 9rem;font-weight:700}
 .tip button{margin-left:auto;background:var(--brand);color:#fff;border:0;border-radius:12px;min-height:2.8rem;padding:0 .9rem;font-weight:800;cursor:pointer}
+.tip.help{flex-wrap:nowrap;gap:.55rem;padding:.45rem .55rem .45rem .7rem;margin:0 0 .8rem}.tip.help .mi{width:2.1rem}.tip.help p{font-size:.92rem;line-height:1.3}.tip.help button{min-height:2.3rem;padding:0 .7rem;font-size:.9rem;border-radius:10px}
 .hi{font-size:1.25rem;font-weight:800;margin:.2rem 0 .7rem}
 .foryou h2{display:flex;align-items:center;gap:.5rem}
 </style>
@@ -541,7 +546,7 @@ function save(){model.updatedAt=Date.now();saveLocal();queueCloud();if(typeof qu
 
 /* ---------- guardado en la cuenta (db de Claude, gratis) ---------- */
 var cloud={ref:null,ready:false,writing:false,dirty:false,timer:null,retried:false};
-var SYNC={vault:"✔ Unido a tus otros dispositivos.",local:"Se guarda solo en este celular.",connecting:"Conectando…",saving:"Guardando…",ok:"✔ Guardado en tu cuenta.",error:"Sin internet. Se guarda aquí y se sube después.",readonly:"No puedes guardar en tu cuenta. Pide acceso de «Colaborador»."};
+var SYNC={vault:"✔ Unido a tus otros dispositivos.",local:"",connecting:"Conectando…",saving:"Guardando…",ok:"✔ Guardado en tu cuenta.",error:"Sin internet. Se guarda aquí y se sube después.",readonly:"No puedes guardar en tu cuenta. Pide acceso de «Colaborador»."};
 function setSync(s){cloud.status=s;var el=$("#sync");if(!el)return;el.textContent=SYNC[s]||"";el.className="syncbar "+s}
 function hasData(){return model.cards.length>0||model.subs.length>0}
 function cloudBody(){return JSON.parse(JSON.stringify({v:2,cards:model.cards,active:model.active,subs:model.subs,updatedAt:model.updatedAt||0}))}
@@ -756,13 +761,11 @@ function inicioCobros(){
     h+='<div class="big">'+totalsHtml(t)+'</div>';
     list.forEach(function(u){h+=subRow(u.s,u.d,'data-tab="cobros"')})}
   return h+'<button class="btn alt" data-tab="cobros">Ver todos mis cobros</button><button class="btn alt" data-a="sadd" style="margin-top:.6rem">＋ Agregar cobro</button></div>'}
-function viewInicio(){var it=itabOf(),learn='<button class="btn alt" data-tab="aprender">Aprende lo básico</button>';
-  var pills='<div class="seg itabs" role="group" aria-label="Qué quieres ver">'+[["pago","Mi pago"],["cobros","Cobros"],["tarjetas","Tarjetas"]].map(function(o){return '<button type="button" data-a="itab" data-v="'+o[0]+'" aria-pressed="'+(it===o[0]?"true":"false")+'">'+o[1]+'</button>'}).join("")+'</div>';
-  if(it==="cobros")return pills+inicioCobros()+learn;
-  if(it==="tarjetas")return pills+inicioTarjetas()+learn;
-  var h=viewInicioCard(),i=h.lastIndexOf('<p class="foot">');
-  h=i>-1?h.slice(0,i)+learn+h.slice(i):h+learn;
-  return pills+pickerHtml()+h}
+function viewInicio(){var learn='<button class="btn alt" data-tab="aprender">Aprende lo básico</button>';
+  if(!state.card&&model.subs.length)return inicioCobros()+learn;
+  var h=viewInicioCard(),i=h.lastIndexOf('<p class="foot">'),extra=(state.card&&model.subs.length?inicioCobros():"")+learn;
+  h=i>-1?h.slice(0,i)+extra+h.slice(i):h+extra;
+  return pickerHtml()+h}
 
 function ring(n,tone){var r=44,C=+(2*Math.PI*r).toFixed(1),f=n<0?1:Math.max(.05,Math.min(1,n/30)),col={ok:"var(--good)",warn:"#FFB020",bad:"#FF4B4B"}[tone]||"var(--brand)";
   var mid=n<0?'<b class="rn">✔</b>':n===0?'<b class="rn">HOY</b>':'<b class="rn">'+n+'</b><small>'+(n===1?'día':'días')+'</small>';
@@ -875,10 +878,11 @@ function futureCard(c){
     '<p>Lo pagas hasta el <b>'+esc(sd(y.pay))+'</b>.</p></div></div>'});
   return h+'<p class="hint">Después del corte tienes más tiempo para pagar.</p></div>'}
 function ymd(d){return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()}
-function monthGrid(y,m,marks){
+function monthGrid(y,m,marks,nav){
   var first=new Date(y,m,1),lead=(first.getDay()+6)%7,len=new Date(y,m+1,0).getDate(),t=ymd(today0());
   var name=first.toLocaleDateString("es-PE",{month:"long",year:"numeric"});
-  var h='<div class="cal"><h3>'+esc(name)+'</h3><div class="cgrid" role="grid" aria-label="'+esc(name)+'">';
+  var hd='<h3>'+esc(name)+'</h3>';if(nav)hd='<div class="calhd"><button type="button" class="calbtn" data-a="calm" data-v="-1" aria-label="Mes anterior"'+(nav[0]?'':' disabled')+'>‹</button>'+hd+'<button type="button" class="calbtn" data-a="calm" data-v="1" aria-label="Mes siguiente"'+(nav[1]?'':' disabled')+'>›</button></div>';
+  var h='<div class="cal">'+hd+'<div class="cgrid" role="grid" aria-label="'+esc(name)+'">';
   ["L","M","M","J","V","S","D"].forEach(function(w){h+='<div class="wd" aria-hidden="true">'+w+'</div>'});
   for(var i=0;i<lead;i++)h+='<div class="day empty"></div>';
   for(var d=1;d<=len;d++){var k=y+"-"+m+"-"+d,mk=marks[k]||"",cls="day"+(k===t?" today":"")+(mk==="due"?" due":mk==="recom"?" recom":mk==="aviso"?" aviso":mk==="sub"?" sub":"");
@@ -980,7 +984,7 @@ var TIPS={inicio:"Aquí ves cuánto pagar y hasta cuándo.",cargar:"Aquí anotas
 var TIPS_MAYOR={inicio:"Aquí ves cuánto pagar. Ve con calma, no se borra nada.",cargar:"Copia los números de tu estado de cuenta. Si te equivocas, lo cambias después.",cobros:"Anota lo que te cobran cada mes. Te aviso un día antes.",avisos:"Toca «Activar avisos» y te llega un mensaje al celular.",michi:"Toca a Michi para aprender algo nuevo."};
 var tipsSeen=(function(){try{return JSON.parse(store.get("tc_tips")||"{}")||{}}catch(e){return {}}})();
 function tipHtml(tab){if(!profile||tipsSeen[tab])return "";var t=(ageGroup()==="mayor"?TIPS_MAYOR:TIPS)[tab];if(!t)return "";
-  return '<div class="tip">'+mi("asomado")+'<p>'+esc(t)+'</p><button type="button" data-a="tipok" data-v="'+tab+'">Entendido</button></div>'}
+  return '<div class="tip help">'+mi("asomado")+'<p>'+esc(t)+'</p><button type="button" data-a="tipok" data-v="'+tab+'">Entendido</button></div>'}
 /* consejos según la edad */
 var FORYOU={joven:["Pagar el total cada mes te arma un buen historial. Eso te ayuda a conseguir créditos después.","No saques efectivo con la tarjeta: cobra intereses desde el primer día.","Usa menos del 30% de tu línea. Los bancos lo ven bien."],
   adulto:["Revisa tus cobros automáticos cada mes. Es fácil olvidar uno que ya no usas.","Pagar solo el mínimo sale caro: lo demás paga intereses.","Si tienes varias tarjetas, paga primero la de interés más alto."],
@@ -1138,7 +1142,8 @@ function viewAvisos(){var c=state.card,subs=model.subs,t0=today0();
   if(c){
     if(rec<=0)h+=c.corte?'<div class="note">Hoy no debes nada. Próximo pago: <b>'+esc(longDate(due))+'</b>.</div>':'<div class="note">Este mes no debes nada.</div>';
     else h+='<div class="rec"><b>Lo mejor</b><div class="big">Pagar '+fmt(rec)+'</div><p>'+(isDue?'¡Hoy es el último día!':'Mejor <b>'+(recDate.getTime()===t0.getTime()?'hoy':'el '+esc(longDate(recDate)))+'</b>. Último día: <b>'+esc(longDate(due))+'</b>.')+'</p></div>'}
-  h+='<div class="card">';months.forEach(function(m){h+=monthGrid(m[0],m[1],marks)});
+  h+='<div class="card">';var ci=state.calI;if(ci==null||ci>=months.length){ci=0;if(c)months.forEach(function(m,q){if(m[0]===due.getFullYear()&&m[1]===due.getMonth())ci=q})}state.calI=ci;
+  if(months[ci])h+=monthGrid(months[ci][0],months[ci][1],marks,months.length>1?[ci>0,ci<months.length-1]:null);
   var lg='';if(c)lg+='<span><i class="l-recom" aria-hidden="true"></i>✔ Día recomendado</span><span><i class="l-due" aria-hidden="true"></i>! Último día de pago</span>';
   if(subs.length)lg+='<span><i class="l-sub" aria-hidden="true"></i>$ Cobro</span>';
   lg+='<span><i class="l-aviso" aria-hidden="true"></i>• Aviso</span><span><i class="l-today" aria-hidden="true"></i>Hoy</span>';
@@ -1307,7 +1312,7 @@ function showLoad(tab){var d=LOADS[tab],el=$("#load");if(!d||!el)return;
   el.style.setProperty("--lc",d[1]);el.style.setProperty("--ld",d[2]);
   el.classList.remove("on");void el.offsetWidth;el.classList.add("on");
   clearTimeout(showLoad.t);showLoad.t=setTimeout(function(){el.classList.remove("on")},750)}
-function go(tab){if(tab!==state.tab)showLoad(tab);state.tab=tab;state.phone=-1;state.sub=null;state.addCard=false;state.confirm="";if(tab!=="cargar"){state.draft=null;state.banner=""}render();window.scrollTo(0,0);$("#main").focus()}
+function go(tab){state.calI=null;if(tab!==state.tab)showLoad(tab);state.tab=tab;state.phone=-1;state.sub=null;state.addCard=false;state.confirm="";if(tab!=="cargar"){state.draft=null;state.banner=""}render();window.scrollTo(0,0);$("#main").focus()}
 
 /* ---------- formulario ---------- */
 function onSubmit(e){e.preventDefault();
@@ -1399,6 +1404,7 @@ document.addEventListener("click",function(e){
   else if(a==="paid"&&c){c.paid=ymd(nextDue(c.dia));save();render();party();store.set("tc_paidAt",String(Date.now()));michiDilate(2200);toast("¡Bien! Anotamos tu pago de este mes.")}
   else if(a==="unpaid"&&c){delete c.paid;save();render()}
   else if(a==="corte"&&c){var v=parseInt(($("#corteIn")||{}).value,10);if(!(v>=1&&v<=31)){toast("Escribe un día del 1 al 31.");return}c.corte=v;save();render()}
+  else if(a==="calm"){state.calI=(state.calI||0)+(+t.dataset.v);render()}
   else if(a==="ver"){var i=+t.dataset.i;state.phone=state.phone===i?-1:i;render()}
 });
 
