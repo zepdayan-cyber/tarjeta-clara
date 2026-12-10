@@ -1,0 +1,13 @@
+name = "tarjeta-clara-avisos"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Cada hora; cada celular recibe sus avisos a la hora que eligió (8, 13 o 20 h)
+[triggers]
+crons = ["0 * * * *"]
+
+# Cloudflare crea este espacio solo la primera vez que se publica
+[[kv_namespaces]]
+binding = "AVISOS"
+id = "e4457fe3bb404eaf8a896d0ec89337de"

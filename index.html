@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tarjeta Clara</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6C47FF">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tarjeta Clara">
 <meta name="claude:search" content="App sencilla en español para entender la tarjeta de crédito en Perú y recordar cobros de suscripciones. Muestra cuánto pagar y hasta cuándo, un calendario de pagos, avisos para el celular y un glosario básico. Diseño alegre y redondeado con letra grande. Los datos se guardan en la cuenta de cada persona.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -384,6 +390,43 @@ h1,h2,.pk,.vcard b,.subrow .tx b,.subrow .tx small,.rem b,.amt b,.factx{overflow
 .mood.alerta{background:#FFF0D4;color:#8A4B00}.mood.feliz{background:var(--ok-bg);color:var(--ok)}.mood.dormido{background:#EEE9F7;color:var(--muted)}
 .tabs button{position:relative}
 .tabs button.worry::after{content:"";position:absolute;top:.55rem;right:calc(50% - 1.3rem);width:.75rem;height:.75rem;border-radius:50%;background:#E8730C;border:2px solid #fff;animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+/* ===== Bienvenida con Michi (cola que baja) ===== */
+#welcome{position:fixed;inset:0;z-index:19;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#welcome .wwrap{position:relative;max-width:30rem;margin:0 auto;padding:calc(1.2rem + env(safe-area-inset-top,0px)) 1.25rem calc(3rem + env(safe-area-inset-bottom,0px))}
+#welcome svg.wtail{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
+#welcome .wtail .ttip{transition:opacity .2s}
+#welcome .wtail .ttip path{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+#welcome .wtail>path{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+#welcome .wsec{position:relative;z-index:1;min-height:72vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#welcome .wsec#w0{min-height:88vh;justify-content:flex-start;padding-top:4vh}
+#welcome .wcat{position:absolute;left:0;top:0;width:9.5rem;z-index:2}
+#welcome .wcat.now{transition:none}
+#welcome .wcat svg{width:100%;height:auto;display:block;transition:transform .3s}
+#welcome .wcat.flip svg{transform:scaleX(-1)}
+#welcome .wslot{width:100%;max-width:21rem;height:6.4rem;flex:none}
+#welcome h1{font-size:2rem;margin:.6rem 0 .2rem}
+#welcome .wsub{color:var(--muted);margin:0 0 1rem;font-size:1.15rem}
+#welcome .wbox{background:#fff;border:3px solid var(--line);border-bottom-width:6px;border-radius:22px;padding:1.2rem 1.1rem;width:100%;max-width:21rem;text-align:left}
+#welcome .wbox h2{margin:0 0 .6rem;font-size:1.4rem}
+#welcome .wbox input{width:100%;min-height:3.5rem;border:3px solid var(--line);border-radius:14px;padding:.5rem .9rem;font-size:1.3rem;font-weight:700;background:#fff;color:var(--ink)}
+#welcome .wbox input:focus{border-color:var(--brand);outline:none}
+#welcome .wages{display:grid;gap:.55rem}
+#welcome .wages button{min-height:3.6rem;border-radius:14px;border:3px solid var(--line);border-bottom-width:5px;background:#fff;font-weight:800;font-size:1.2rem;color:var(--ink);cursor:pointer}
+#welcome .wages button[aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:var(--brand-d)}
+#welcome .whint{font-size:.95rem;color:var(--muted);margin:.7rem 0 0}
+#welcome .wnext{margin-top:1rem;background:none;border:0;color:var(--brand-d);font-weight:800;font-size:1.1rem;cursor:pointer;min-height:3rem}
+#welcome .wdown{display:block;margin:1.2rem auto 0;font-size:2rem;color:var(--brand);animation:wbob 1.4s ease-in-out infinite}
+@keyframes wbob{50%{transform:translateY(8px)}}
+#welcome .wend .mi{width:9rem;display:block;margin:0 auto}
+#welcome .wend .btn{max-width:21rem;margin-top:1.2rem;font-size:1.3rem}
+#welcome.out{animation:wout .35s ease forwards}
+@keyframes wout{to{opacity:0;transform:scale(1.03)}}
+.tip{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;background:var(--soft);border:2px solid #CDBFFF;border-radius:16px;padding:.7rem .9rem;margin:0 0 1rem}
+.tip .mi{width:3rem;flex:none}
+.tip p{margin:0;flex:1 1 9rem;font-weight:700}
+.tip button{margin-left:auto;background:var(--brand);color:#fff;border:0;border-radius:12px;min-height:2.8rem;padding:0 .9rem;font-weight:800;cursor:pointer}
+.hi{font-size:1.25rem;font-weight:800;margin:.2rem 0 .7rem}
+.foryou h2{display:flex;align-items:center;gap:.5rem}
 </style>
 </head>
 <body class="boot">
@@ -462,7 +505,7 @@ function whenText(n){return n===0?"Hoy":n===1?"Mañana":"En "+n+" días"}
 function monthlyRate(tea){return Math.pow(1+tea/100,1/12)-1}
 function toast(m){var t=$("#toast");t.innerHTML=mi("asomado","tmi")+"<span>"+esc(m)+"</span>";t.style.display="block";t.classList.remove("in");void t.offsetWidth;t.classList.add("in");clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none"},3500)}
 function saveLocal(){store.set("tc_cards",JSON.stringify({cards:model.cards,active:model.active}));store.set("tc_subs",JSON.stringify(model.subs));store.set("tc_upd",String(model.updatedAt||0));store.del("tc_card")}
-function save(){model.updatedAt=Date.now();saveLocal();queueCloud()}
+function save(){model.updatedAt=Date.now();saveLocal();queueCloud();if(typeof queuePush==="function")queuePush()}
 
 /* ---------- guardado en la cuenta (db de Claude, gratis) ---------- */
 var cloud={ref:null,ready:false,writing:false,dirty:false,timer:null,retried:false};
@@ -553,7 +596,7 @@ function viewMichi(){var lv=loveToday(),seen=pet.seen.slice().sort(function(a,b)
    '<div class="card factcard" id="fact" aria-live="polite">'+factHtml()+'</div>'+
    '<p class="hint" id="petcount">Datos que ya aprendiste: <b>'+seen.length+' de '+FACTS.length+'</b></p>';
   if(seen.length)h+='<details><summary>Ver lo que ya aprendí</summary><div class="body"><ol class="learned">'+seen.map(function(i){return '<li>'+esc(FACTS[i])+'</li>'}).join("")+'</ol></div></details>';
-  return h}
+  return h+'<button class="btn alt" data-a="profile">'+(profile?'Cambiar mi nombre o edad':'Decirle a Michi mi nombre')+'</button>'}
 function doPet(){var now=Date.now();if(doPet.t&&now-doPet.t<900)return;doPet.t=now;
   var unseen=[];for(var i=0;i<FACTS.length;i++)if(pet.seen.indexOf(i)<0)unseen.push(i);
   var pool=unseen.length?unseen:FACTS.map(function(_,i){return i}).filter(function(i){return i!==pet.last});
@@ -795,6 +838,7 @@ function monthGrid(y,m,marks){
 function icsEsc(t){return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n")}
 function pad(n){return (n<10?"0":"")+n}
 function icsDate(d,h,mi){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(h)+pad(mi)+"00"}
+function isoDay(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function buildIcs(){var now=new Date(),n=0,t0=today0(),multi=model.cards.length>1;
   var stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+"T"+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+"Z";
   var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tarjeta Clara//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
@@ -814,6 +858,149 @@ function downloadIcs(){
   var r=buildIcs();
   if(!r.count){toast("Ya pasaron todas las fechas. Carga tu nuevo estado de cuenta o agrega cobros.");return}
   saveFile("recordatorios-tarjeta-clara.ics",new Blob([r.text],{type:"text/calendar;charset=utf-8"}),"Listo. Abre el archivo y elige «Agregar al calendario».","No se guardó el archivo. Puedes intentarlo de nuevo.")}
+/* ---------- bienvenida y perfil (solo en este celular) ---------- */
+var profile=(function(){try{var p=JSON.parse(store.get("tc_profile")||"null");return p&&typeof p==="object"?p:null}catch(e){return null}})();
+function ageGroup(){return profile&&profile.age||""}
+function hiName(){return profile&&profile.name?profile.name:""}
+var HEAD='<svg viewBox="0 0 160 100" aria-hidden="true"><g fill="#1F1B2E" stroke="#1F1B2E" stroke-width="6" stroke-linejoin="round"><path d="M27 40 L28 18 L43 30 Z"/><path d="M61 40 L60 18 L45 30 Z"/><rect x="24" y="44" width="122" height="40" rx="20"/><ellipse cx="44" cy="50" rx="24" ry="20"/><ellipse cx="22" cy="82" rx="12" ry="5"/><ellipse cx="62" cy="83" rx="11" ry="5"/></g><g class="eyes"><circle cx="35" cy="49" r="5.5" fill="#fff"/><circle cx="53" cy="49" r="5.5" fill="#fff"/><circle cx="36" cy="50" r="2.4" fill="#1F1B2E"/><circle cx="54" cy="50" r="2.4" fill="#1F1B2E"/></g><path d="M38 62 Q44 66 50 62" fill="none" stroke="#6C47FF" stroke-width="3.5" stroke-linecap="round"/><rect x="41" y="64" width="7" height="6" rx="1.5" fill="#FFC83D"/></svg>';
+var AGES=[["joven","Menos de 30"],["adulto","De 30 a 59"],["mayor","60 o más"]];
+function openWelcome(){if($("#welcome"))return;var p=profile||{};
+  var w=document.createElement("div");w.id="welcome";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label","Bienvenida");
+  w.innerHTML='<div class="wwrap"><svg class="wtail" aria-hidden="true"><path d=""/><g class="ttip"><path d="M-2 0 C10 0 20 6 20 16 C20 24 10 26 8 18"/></g></svg><div class="wcat" aria-hidden="true">'+HEAD+'</div>'+
+    '<section class="wsec" id="w0"><div class="wslot" data-side="r"></div><h1>¡Hola! Soy Michi</h1><p class="wsub">Te ayudo con tu tarjeta y tus pagos.</p><span class="wdown" aria-hidden="true">↓</span><button type="button" class="wnext" data-w="go1">Empezar</button></section>'+
+    '<section class="wsec" id="w1"><div class="wbox"><h2><label for="wname">¿Cómo te llamas?</label></h2><input id="wname" type="text" autocomplete="given-name" maxlength="30" placeholder="Tu nombre" value="'+esc(p.name||"")+'"></div><button type="button" class="wnext" data-w="go2">Siguiente ↓</button></section>'+
+    '<section class="wsec" id="w2"><div class="wbox"><h2 id="wageh">¿Cuántos años tienes?</h2><div class="wages" role="group" aria-labelledby="wageh">'+
+      AGES.map(function(a){return '<button type="button" data-w="age" data-v="'+a[0]+'" aria-pressed="'+(p.age===a[0])+'">'+a[1]+'</button>'}).join("")+
+      '</div><p class="whint">Así te explico mejor. Se guarda solo en tu celular.</p></div></section>'+
+    '<section class="wsec wend" id="w3"><h1 id="wbye">¡Qué gusto!</h1><p class="wsub">Ya podemos empezar.</p><button type="button" class="btn" data-w="done">Empezar</button></section>'+
+    '</div>';
+  document.body.appendChild(w);document.body.style.overflow="hidden";
+  var sel=p.age||"";
+  function bye(){var n=($("#wname")||{}).value||"";n=n.trim();$("#wbye").textContent=n?"¡Qué gusto, "+n+"!":"¡Qué gusto!"}
+  function to(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:calm()?"auto":"smooth",block:"center"})}
+  w.addEventListener("input",bye);bye();
+  w.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="wname"){e.preventDefault();e.target.blur();w._grow(2);to("w2")}});
+  w.addEventListener("click",function(e){var b=e.target.closest("[data-w]");if(!b)return;var k=b.dataset.w;
+    if(k==="go1"){w._grow(1);to("w1");setTimeout(function(){var i=$("#wname");if(i)i.focus({preventScroll:true})},calm()?0:700)}
+    else if(k==="go2"){w._grow(2);to("w2")}
+    else if(k==="age"){sel=b.dataset.v;w.querySelectorAll('[data-w="age"]').forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});w._grow(3);setTimeout(function(){to("w3")},250)}
+    else if(k==="done"){var n=(($("#wname")||{}).value||"").trim().slice(0,30),first=!profile;
+      profile={name:n,age:sel,at:Date.now()};store.set("tc_profile",JSON.stringify(profile));
+      if(first&&sel==="mayor"&&store.get("tc_size")===null){si=1;store.set("tc_size",si);applyScale()}
+      closeWelcome()}});
+  /* Michi solo arriba; su cola baja por los pasos y crece con cada «Siguiente» */
+  var wrap=w.querySelector(".wwrap"),cat=w.querySelector(".wcat"),tail=w.querySelector(".wtail"),path=tail.querySelector("path"),tip=tail.querySelector(".ttip");
+  var secs=[].slice.call(w.querySelectorAll(".wsec")),slot=w.querySelector(".wslot");
+  var stage=0,len=0,stops=[],shown=0,anim=null,W=0,meas=document.createElementNS("http://www.w3.org/2000/svg","path");
+  function box(el){var r=el.getBoundingClientRect(),r0=wrap.getBoundingClientRect();return {t:r.top-r0.top,b:r.bottom-r0.top,l:r.left-r0.left,r:r.right-r0.left}}
+  function tipAt(L){L=Math.max(2,Math.min(len,L));var a=path.getPointAtLength(L),b=path.getPointAtLength(L-2),ang=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI;
+    var flip=(-(a.y-b.y))*(W/2-a.x)<0?" scale(1 -1)":"";
+    tip.setAttribute("transform","translate("+a.x.toFixed(1)+" "+a.y.toFixed(1)+") rotate("+ang.toFixed(1)+")"+flip);tip.style.opacity=L>8?1:0}
+  function show(L){shown=Math.max(0,Math.min(len,L));path.style.strokeDashoffset=len-shown;if(shown<8)tip.style.opacity=0;else tipAt(shown)}
+  function animTo(goal,ms){cancelAnimationFrame(anim);if(calm()||!ms){show(goal);return}
+    var from=shown,t0=performance.now();(function step(t){var k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);show(from+(goal-from)*e);if(k<1)anim=requestAnimationFrame(step)})(t0)}
+  function layout(){W=wrap.clientWidth;var H=wrap.scrollHeight;tail.setAttribute("width",W);tail.setAttribute("height",H);tail.setAttribute("viewBox","0 0 "+W+" "+H);
+    var s=box(slot),cw=cat.offsetWidth,ch=cat.offsetHeight,cx=s.r-cw,cy=s.b-ch;cat.style.transform="translate("+cx.toFixed(1)+"px,"+cy.toFixed(1)+"px)";
+    var m=Math.max(16,(W-336)/2-11),side=W-m,rx=cx+cw*142/160,ry=cy+ch*.7;
+    var d="M"+rx.toFixed(1)+" "+ry.toFixed(1)+" C"+(rx+(side-rx)*.75).toFixed(1)+" "+(ry-2).toFixed(1)+" "+side+" "+(ry+14).toFixed(1)+" "+side+" "+(ry+70).toFixed(1);
+    secs.forEach(function(sec,k){var ks=[].slice.call(sec.children).filter(function(x){return x.offsetHeight&&!x.classList.contains("wslot")}),endY=box(ks[ks.length-1]).b+34;
+      d+=" L"+side+" "+endY.toFixed(1);meas.setAttribute("d",d);stops[k]=meas.getTotalLength();
+      if(k<secs.length-1){var nx=secs[k+1].querySelector(".wbox,h1,.btn"),nt=box(nx).t,other=side===m?W-m:m,y1=endY+12,y2=Math.max(y1+80,nt-8),kk=(y2-y1)*.62;
+        d+=" L"+side+" "+y1.toFixed(1)+" C"+side+" "+(y1+kk).toFixed(1)+" "+other+" "+(y2-kk).toFixed(1)+" "+other+" "+y2.toFixed(1);side=other}});
+    path.setAttribute("d",d);len=path.getTotalLength();path.style.strokeDasharray=len+" "+len;show(stops[stage])}
+  function grow(k){if(k<=stage||!len)return;stage=k;animTo(stops[k],900)}
+  w._grow=grow;
+  function onScroll(){var c=w.scrollTop+w.clientHeight/2,best=0,bd=1e9;secs.forEach(function(s,i){var d=Math.abs(s.offsetTop+s.offsetHeight/2-c);if(d<bd){bd=d;best=i}});grow(best)}
+  w.addEventListener("scroll",function(){requestAnimationFrame(onScroll)},{passive:true});
+  window.addEventListener("resize",layout);
+  w._unbind=function(){window.removeEventListener("resize",layout)};
+  requestAnimationFrame(function(){layout();setTimeout(layout,600)});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout)}
+function closeWelcome(){var w=$("#welcome");if(!w)return;if(w._unbind)w._unbind();document.body.style.overflow="";
+  if(calm()){w.remove()}else{w.classList.add("out");setTimeout(function(){w.remove()},350)}
+  go("inicio");setTimeout(function(){window.scrollTo(0,0)},60);if(hiName())toast("¡Hola, "+hiName()+"! Empecemos.")}
+/* ayudas cortas en cada pestaña, hasta tocar «Entendido» */
+var TIPS={inicio:"Aquí ves cuánto pagar y hasta cuándo.",cargar:"Aquí anotas lo que dice tu estado de cuenta.",cobros:"Aquí anotas Netflix, Spotify y otros cobros.",avisos:"Aquí ves tus fechas y activas los avisos.",michi:"Acaricia a Michi y aprende algo nuevo."};
+var TIPS_MAYOR={inicio:"Aquí ves cuánto pagar. Ve con calma, no se borra nada.",cargar:"Copia los números de tu estado de cuenta. Si te equivocas, lo cambias después.",cobros:"Anota lo que te cobran cada mes. Te aviso un día antes.",avisos:"Toca «Activar avisos» y te llega un mensaje al celular.",michi:"Toca a Michi para aprender algo nuevo."};
+var tipsSeen=(function(){try{return JSON.parse(store.get("tc_tips")||"{}")||{}}catch(e){return {}}})();
+function tipHtml(tab){if(!profile||tipsSeen[tab])return "";var t=(ageGroup()==="mayor"?TIPS_MAYOR:TIPS)[tab];if(!t)return "";
+  return '<div class="tip">'+mi("asomado")+'<p>'+esc(t)+'</p><button type="button" data-a="tipok" data-v="'+tab+'">Entendido</button></div>'}
+/* consejos según la edad */
+var FORYOU={joven:["Pagar el total cada mes te arma un buen historial. Eso te ayuda a conseguir créditos después.","No saques efectivo con la tarjeta: cobra intereses desde el primer día.","Usa menos del 30% de tu línea. Los bancos lo ven bien."],
+  adulto:["Revisa tus cobros automáticos cada mes. Es fácil olvidar uno que ya no usas.","Pagar solo el mínimo sale caro: lo demás paga intereses.","Si tienes varias tarjetas, paga primero la de interés más alto."],
+  mayor:["Tu banco nunca te pide tu clave por llamada ni por mensaje.","Si te llaman por un premio o una deuda, cuelga y llama tú a tu banco.","Paga el total del mes y no pagas intereses."]};
+function forYouCard(){var g=ageGroup();if(!FORYOU[g])return "";var L=FORYOU[g],i=Math.floor(Date.now()/864e5)%L.length;
+  return '<div class="card foryou"><h2>💡 Para ti</h2><p>'+esc(L[i])+'</p></div>'}
+/* ---------- avisos al celular (notificaciones) ---------- */
+var PUSH_API="https://tarjeta-clara-avisos.zepdayan.workers.dev";
+var WEB=typeof claude==="undefined"&&window.isSecureContext&&"serviceWorker" in navigator;
+var push={busy:false,on:store.get("tc_push")==="1",timer:null};
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+function pushMode(){
+  if(!PUSH_API||!WEB)return "none";
+  if(!("PushManager" in window)||!("Notification" in window))return isIOS()&&!isStandalone()?"ios-install":"unsupported";
+  if(Notification.permission==="denied")return "denied";
+  return push.on&&Notification.permission==="granted"?"on":"off"}
+function pushId(){var id=store.get("tc_push_id");if(!id||!/^[A-Za-z0-9_-]{16,64}$/.test(id)){var b=new Uint8Array(18);crypto.getRandomValues(b);id=btoa(String.fromCharCode.apply(null,b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");store.set("tc_push_id",id)}return id}
+function keyBytes(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var r=atob(s),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function api(path,body){return fetch(PUSH_API+path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
+function getSub(force){return navigator.serviceWorker.ready.then(function(reg){
+  return reg.pushManager.getSubscription().then(function(s){if(s&&!force)return s;
+    return api("/key").then(function(k){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(k.key)})})})})}
+function pushItems(){var t0=today0(),P=[],multi=model.cards.length>1;
+  function add(d,title,body){if(d>=t0)P.push({date:isoDay(d),title:title,body:body})}
+  model.cards.forEach(function(k){if(!k.data)return;var c=k.data,nm=multi?" ("+k.name+")":"",rec=recommended(c),zero=rec<=0;
+    var paid=!zero&&c.paid===ymd(nextDue(c.dia));
+    if(!paid&&!(zero&&!c.corte))reminders(c).forEach(function(r){if(r.past)return;
+      var title=zero?(r.k===0?"Hoy es tu fecha de pago":"En "+r.k+(r.k===1?" día":" días")+" es tu fecha de pago"):
+        r.k===0?"Hoy es el último día para pagar tu tarjeta":r.k===1?"Mañana vence tu tarjeta":r.k===3?"Hoy es buen día para pagar tu tarjeta":"En "+r.k+" días vence tu tarjeta";
+      add(r.d,title+nm,zero?"Abre tu app del banco y mira cuánto toca pagar.":"Abre Tarjeta Clara para ver cuánto pagar.")});
+    for(var i=0;i<12;i++){var d=c.corte?mkDate(t0.getFullYear(),t0.getMonth()+i,c.corte):mkDate(t0.getFullYear(),t0.getMonth()+i,c.dia);
+      d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(c.corte?3:7));
+      add(d,"¿Ya te llegó tu estado de cuenta"+nm+"?","Cárgalo en Tarjeta Clara para seguir recibiendo avisos.")}});
+  model.subs.forEach(function(x){var cn=x.cardId&&cardById(x.cardId)?" en tu tarjeta "+cardName(x.cardId):"";
+    subOcc(x,12).forEach(function(d){
+      add(new Date(d.getFullYear(),d.getMonth(),d.getDate()-x.lead),(x.lead===1?"Mañana te cobran ":"En "+x.lead+" días te cobran ")+x.name,"Revisa que tengas saldo o línea"+(cn||" en tu tarjeta")+".");
+      add(d,"Hoy te cobran "+x.name,"Se cobra hoy"+cn+".")})});
+  P.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});return P.slice(0,200)}
+function pushHour(){var h=parseInt(store.get("tc_push_hour")||"8",10);return h===13||h===20?h:8}
+function syncPush(force){if(pushMode()!=="on")return Promise.resolve();
+  return getSub(false).then(function(s){
+    var items=pushItems(),body={id:pushId(),sub:s.toJSON(),tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Lima"),hour:pushHour(),items:items};
+    var h=isoDay(today0())+JSON.stringify(body);if(!force&&store.get("tc_push_h")===h)return;
+    return api("/sync",body).then(function(){store.set("tc_push_h",h)})})}
+function queuePush(){if(pushMode()!=="on")return;clearTimeout(push.timer);push.timer=setTimeout(function(){syncPush().catch(function(){})},1500)}
+function enablePush(){if(push.busy)return;push.busy=true;render();
+  Promise.resolve(Notification.requestPermission()).then(function(p){
+    if(p!=="granted")throw {msg:p==="denied"?"Bloqueaste los avisos. Puedes activarlos en los ajustes del celular.":"No diste permiso. Puedes intentarlo otra vez."};
+    return getSub(false)}).then(function(){push.on=true;store.set("tc_push","1");return syncPush(true)}).then(function(){
+    push.busy=false;render();party();toast("¡Listo! Te aviso en este celular antes de cada pago.")
+  }).catch(function(e){push.busy=false;if(!(e&&e.msg)){push.on=false;store.del("tc_push")}render();toast(e&&e.msg?e.msg:"No se pudo activar. Revisa tu internet e inténtalo otra vez.")})}
+function disablePush(){push.on=false;store.del("tc_push");store.del("tc_push_h");render();
+  api("/off",{id:pushId()}).catch(function(){});
+  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(s){if(s)return s.unsubscribe()}).catch(function(){});
+  toast("Apagamos los avisos en este celular.")}
+function testPush(){if(push.busy)return;push.busy=true;render();
+  syncPush(true).then(function(){return api("/test",{id:pushId()})}).then(function(){push.busy=false;render();toast("Te mandamos un aviso de prueba. Debería llegar en unos segundos.")})
+  .catch(function(){push.busy=false;render();toast("No llegó el aviso de prueba. Apaga y vuelve a activar los avisos.")})}
+function pushCard(){var m=pushMode();if(m==="none")return "";
+  var h='<div class="card"><h2>Avisos en mi celular</h2>';
+  if(m==="on")h+='<p><b>✔ Avisos activados en este celular.</b> Te llegan aunque la app esté cerrada.</p><p class="hint">¿A qué hora te aviso?</p>'+
+    seg("push-hour",[[8,"Mañana<br>8 a. m."],[13,"Mediodía<br>1 p. m."],[20,"Noche<br>8 p. m."]],pushHour())+
+    '<button class="btn alt" data-a="push-test"'+(push.busy?' disabled':'')+'>'+(push.busy?'Enviando…':'Mandarme un aviso de prueba')+'</button>'+
+    '<button class="btn alt small" data-a="push-off">Apagar avisos</button>';
+  else if(m==="off")h+='<p>Te llega un aviso el día que toca pagar, aunque la app esté cerrada.</p>'+
+    '<button class="btn" data-a="push-on"'+(push.busy?' disabled':'')+'>'+(push.busy?'Activando…':'Activar avisos')+'</button>'+
+    '<p class="hint">Solo guardamos el nombre y la fecha de cada pago, para poder avisarte.</p>';
+  else if(m==="ios-install")h+='<p>En iPhone, primero pon la app en tu pantalla de inicio: en <b>Safari</b> toca <b>Compartir</b> (el cuadrado con una flecha) y luego <b>Agregar a inicio</b>.</p><p>Después abre Tarjeta Clara desde el ícono y activa los avisos aquí.</p>';
+  else if(m==="denied")h+='<p>Los avisos están bloqueados. Actívalos en los ajustes del celular, en Notificaciones, para Tarjeta Clara.</p>';
+  else h+='<p>Este navegador no permite avisos. Abre la app en Chrome (Android) o en Safari (iPhone).</p>';
+  return h+'</div>'}
+if(WEB){navigator.serviceWorker.register("sw.js").catch(function(){});
+  navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.tab==="avisos")go("avisos")});
+  if(location.hash==="#avisos"){state.tab="avisos";try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+  window.addEventListener("hashchange",function(){if(location.hash==="#avisos"){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}go("avisos")}});
+  if(push.on)setTimeout(function(){syncPush().catch(function(){})},2500)}
 function viewAvisos(){var c=state.card,subs=model.subs,t0=today0();
   if(!c&&!subs.length)return pickerHtml()+'<h1>Tu calendario</h1><div class="card">'+mi("echado","empty")+'<p>Carga tu estado de cuenta o anota tus cobros, y los ves aquí en un calendario.</p><button class="btn" data-tab="cargar">Cargar mi estado de cuenta</button><button class="btn alt" data-tab="cobros">Agregar un cobro</button></div>';
   var marks={},months=[],h=pickerHtml()+'<h1>Tu calendario</h1>',rs=null,due,rec,recDate,isDue;
@@ -839,7 +1026,9 @@ function viewAvisos(){var c=state.card,subs=model.subs,t0=today0();
   if(subs.length){h+='<div class="card"><h2>Cobros que vienen</h2>';
     upcoming(6).forEach(function(u){var x=u.s;h+='<div class="rem"><div class="d">'+esc(sd(u.d))+'<small>Cobro</small></div><div style="flex:1"><div><b>'+esc(x.name)+'</b> · '+esc(amtText(x))+'</div><div class="muted">'+esc(cardName(x.cardId))+' · Aviso '+x.lead+(x.lead===1?' día':' días')+' antes</div></div></div>'});
     h+='</div>'}
-  h+='<div class="card"><h2>Avisos en mi celular</h2><p>Pon estas fechas con alarma en tu celular.</p>'+
+  var pc=pushCard();
+  if(pc)h+=pc+'<details><summary>Prefiero ponerlo en mi calendario</summary><div class="body"><button class="btn alt" data-a="ics">Agregar recordatorios a mi calendario</button><p class="hint">Abre el archivo que se descarga.</p></div></details>';
+  else h+='<div class="card"><h2>Avisos en mi celular</h2><p>Pon estas fechas con alarma en tu celular.</p>'+
     '<button class="btn" data-a="ics">Agregar recordatorios a mi calendario</button>'+
     '<p class="hint">Abre el archivo que se descarga.</p></div>';
   if(c){h+='<details'+(state.phone>=0?' open':'')+'><summary>Ver mis avisos</summary><div class="body">';
@@ -960,7 +1149,9 @@ var deferredPrompt=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredPrompt=e;if(state.tab==="inicio")render()});
 window.addEventListener("appinstalled",function(){deferredPrompt=null;render()});
 function isStandalone(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
-function installCard(){return "";
+function pushPrompt(){if(pushMode()!=="off"||(!model.cards.some(function(k){return k.data})&&!model.subs.length))return "";
+  return '<div class="card"><h2>¿Te aviso antes de pagar?</h2><p>Te llega un aviso al celular, aunque la app esté cerrada.</p><button class="btn" data-a="push-on"'+(push.busy?' disabled':'')+'>'+(push.busy?'Activando…':'Activar avisos')+'</button></div>'}
+function installCard(){if(!WEB)return "";
   if(isStandalone())return "";
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   if(deferredPrompt)return '<div class="card"><h2>Ponla en tu celular</h2><p>Se abre como cualquier app, sin tienda.</p><button class="btn" data-a="install">Instalar en mi celular</button></div>';
@@ -970,7 +1161,9 @@ function installCard(){return "";
 /* ---------- render ---------- */
 function render(){
   var v={inicio:viewInicio,cargar:viewCargar,cobros:viewCobros,avisos:viewAvisos,michi:viewMichi,aprender:viewAprender}[state.tab]();
-  $("#main").innerHTML=v+(state.tab==="inicio"?installCard():"");countUp();if(state.tab==="michi")bindPet();var mt=document.querySelector('.tabs [data-tab="michi"]');if(mt){var mw=michiMood().p==="alerta";mt.classList.toggle("worry",mw);mt.setAttribute("aria-label",mw?"Michi: tiene un aviso":"Michi")}
+  var hi=state.tab==="inicio"&&hiName()?'<p class="hi">Hola, '+esc(hiName())+' 👋</p>':"";
+  $("#main").innerHTML=hi+tipHtml(state.tab)+v+(state.tab==="inicio"?forYouCard()+pushPrompt()+installCard():"");
+  if(ageGroup()==="joven"&&state.tab==="inicio"){var dd=document.querySelector("#main details");if(dd)dd.open=true}countUp();if(state.tab==="michi")bindPet();var mt=document.querySelector('.tabs [data-tab="michi"]');if(mt){var mw=michiMood().p==="alerta";mt.classList.toggle("worry",mw);mt.setAttribute("aria-label",mw?"Michi: tiene un aviso":"Michi")}
   document.querySelectorAll(".tabs button").forEach(function(b){if(b.dataset.tab===state.tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   if(state.tab==="inicio"&&state.card){var s=$("#simIn"),rg=$("#simR");if(s){s.addEventListener("input",updateSim);updateSim()}
     if(rg&&s)rg.addEventListener("input",function(){s.value=(+rg.value).toFixed(2);updateSim()})}
@@ -1055,11 +1248,17 @@ document.addEventListener("click",function(e){
   var a=t.dataset.a,c=state.card;
   if(subAction(a,t))return;
   if(a==="pet"){doPet();return}
+  if(a==="tipok"){tipsSeen[t.dataset.v]=1;store.set("tc_tips",JSON.stringify(tipsSeen));var tp=t.closest(".tip");if(tp)tp.remove();return}
+  if(a==="profile"){openWelcome();return}
   if(a==="install"){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;render()})}return}
   if(a==="size+"){si=Math.min(2,si+1);store.set("tc_size",si);applyScale()}
   else if(a==="size-"){si=Math.max(0,si-1);store.set("tc_size",si);applyScale()}
   else if(a==="borrar"){state.card=null;state.draft=null;save();go("inicio");toast("Borramos los datos de esta tarjeta.")}
   else if(a==="ics"){downloadIcs()}
+  else if(a==="push-on"){enablePush()}
+  else if(a==="push-off"){disablePush()}
+  else if(a==="push-test"){testPush()}
+  else if(a==="push-hour"){store.set("tc_push_hour",t.dataset.v);render();syncPush(true).then(function(){toast("Listo. Te aviso a esa hora.")}).catch(function(){toast("No se pudo guardar la hora. Revisa tu internet.")})}
   else if(a==="simset"){var si2=$("#simIn");if(si2){si2.value=(+t.dataset.v).toFixed(2);updateSim()}}
   else if(a==="backup"){saveBackup()}
   else if(a==="paid"&&c){c.paid=ymd(nextDue(c.dia));save();render();party();toast("¡Bien! Anotamos tu pago de este mes.")}
@@ -1070,6 +1269,7 @@ document.addEventListener("click",function(e){
 
 render();
 initCloud();
+if(!profile)openWelcome();
 (function(){if(typeof claude==="undefined"||!claude.use)return;
   claude.use("sample").then(function(sm){if(!sm)return;return Promise.resolve(sm.limits?sm.limits():{images:true}).then(function(l){if(l&&l.images===false)return;state.photoOK=true;if(state.tab==="cargar")render()})}).catch(function(){})})();
 (function(){var sp=document.getElementById("splash"),rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;if(!sp)return;if(rm){sp.remove();document.body.classList.remove("boot");return}setTimeout(function(){sp.remove();document.body.classList.remove("boot")},1800)})();
