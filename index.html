@@ -390,6 +390,38 @@ h1,h2,.pk,.vcard b,.subrow .tx b,.subrow .tx small,.rem b,.amt b,.factx{overflow
 .mood.alerta{background:#FFF0D4;color:#8A4B00}.mood.feliz{background:var(--ok-bg);color:var(--ok)}.mood.dormido{background:#EEE9F7;color:var(--muted)}
 .tabs button{position:relative}
 .tabs button.worry::after{content:"";position:absolute;top:.55rem;right:calc(50% - 1.3rem);width:.75rem;height:.75rem;border-radius:50%;background:#E8730C;border:2px solid #fff;animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+/* ===== Bienvenida con Michi (cola que baja) ===== */
+#welcome{position:fixed;inset:0;z-index:19;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#welcome .wwrap{position:relative;max-width:30rem;margin:0 auto;padding:calc(1.2rem + env(safe-area-inset-top,0px)) 1.25rem calc(3rem + env(safe-area-inset-bottom,0px))}
+#welcome svg.wtail{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
+#welcome .wtail path{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+#welcome .wsec{position:relative;z-index:1;min-height:72vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#welcome .wsec:first-child{min-height:88vh;justify-content:flex-start;padding-top:2vh}
+#welcome .whead{width:10rem}
+#welcome .whead svg{width:100%;height:auto}
+#welcome h1{font-size:2rem;margin:.6rem 0 .2rem}
+#welcome .wsub{color:var(--muted);margin:0 0 1rem;font-size:1.15rem}
+#welcome .wbox{background:#fff;border:3px solid var(--line);border-bottom-width:6px;border-radius:22px;padding:1.2rem 1.1rem;width:100%;max-width:21rem;text-align:left}
+#welcome .wbox h2{margin:0 0 .6rem;font-size:1.4rem}
+#welcome .wbox input{width:100%;min-height:3.5rem;border:3px solid var(--line);border-radius:14px;padding:.5rem .9rem;font-size:1.3rem;font-weight:700;background:#fff;color:var(--ink)}
+#welcome .wbox input:focus{border-color:var(--brand);outline:none}
+#welcome .wages{display:grid;gap:.55rem}
+#welcome .wages button{min-height:3.6rem;border-radius:14px;border:3px solid var(--line);border-bottom-width:5px;background:#fff;font-weight:800;font-size:1.2rem;color:var(--ink);cursor:pointer}
+#welcome .wages button[aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:var(--brand-d)}
+#welcome .whint{font-size:.95rem;color:var(--muted);margin:.7rem 0 0}
+#welcome .wnext{margin-top:1rem;background:none;border:0;color:var(--brand-d);font-weight:800;font-size:1.1rem;cursor:pointer;min-height:3rem}
+#welcome .wdown{display:block;margin:1.2rem auto 0;font-size:2rem;color:var(--brand);animation:wbob 1.4s ease-in-out infinite}
+@keyframes wbob{50%{transform:translateY(8px)}}
+#welcome .wend .mi{width:9rem;display:block;margin:0 auto}
+#welcome .wend .btn{max-width:21rem;margin-top:1.2rem;font-size:1.3rem}
+#welcome.out{animation:wout .35s ease forwards}
+@keyframes wout{to{opacity:0;transform:scale(1.03)}}
+.tip{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;background:var(--soft);border:2px solid #CDBFFF;border-radius:16px;padding:.7rem .9rem;margin:0 0 1rem}
+.tip .mi{width:3rem;flex:none}
+.tip p{margin:0;flex:1 1 9rem;font-weight:700}
+.tip button{margin-left:auto;background:var(--brand);color:#fff;border:0;border-radius:12px;min-height:2.8rem;padding:0 .9rem;font-weight:800;cursor:pointer}
+.hi{font-size:1.25rem;font-weight:800;margin:.2rem 0 .7rem}
+.foryou h2{display:flex;align-items:center;gap:.5rem}
 </style>
 </head>
 <body class="boot">
@@ -559,7 +591,7 @@ function viewMichi(){var lv=loveToday(),seen=pet.seen.slice().sort(function(a,b)
    '<div class="card factcard" id="fact" aria-live="polite">'+factHtml()+'</div>'+
    '<p class="hint" id="petcount">Datos que ya aprendiste: <b>'+seen.length+' de '+FACTS.length+'</b></p>';
   if(seen.length)h+='<details><summary>Ver lo que ya aprendí</summary><div class="body"><ol class="learned">'+seen.map(function(i){return '<li>'+esc(FACTS[i])+'</li>'}).join("")+'</ol></div></details>';
-  return h}
+  return h+'<button class="btn alt" data-a="profile">'+(profile?'Cambiar mi nombre o edad':'Decirle a Michi mi nombre')+'</button>'}
 function doPet(){var now=Date.now();if(doPet.t&&now-doPet.t<900)return;doPet.t=now;
   var unseen=[];for(var i=0;i<FACTS.length;i++)if(pet.seen.indexOf(i)<0)unseen.push(i);
   var pool=unseen.length?unseen:FACTS.map(function(_,i){return i}).filter(function(i){return i!==pet.last});
@@ -821,6 +853,76 @@ function downloadIcs(){
   var r=buildIcs();
   if(!r.count){toast("Ya pasaron todas las fechas. Carga tu nuevo estado de cuenta o agrega cobros.");return}
   saveFile("recordatorios-tarjeta-clara.ics",new Blob([r.text],{type:"text/calendar;charset=utf-8"}),"Listo. Abre el archivo y elige «Agregar al calendario».","No se guardó el archivo. Puedes intentarlo de nuevo.")}
+/* ---------- bienvenida y perfil (solo en este celular) ---------- */
+var profile=(function(){try{var p=JSON.parse(store.get("tc_profile")||"null");return p&&typeof p==="object"?p:null}catch(e){return null}})();
+function ageGroup(){return profile&&profile.age||""}
+function hiName(){return profile&&profile.name?profile.name:""}
+var HEAD='<svg viewBox="0 0 120 70" aria-hidden="true"><g fill="#1F1B2E" stroke="#1F1B2E" stroke-width="5" stroke-linejoin="round"><path d="M40 30 L42 6 L57 20 Z"/><path d="M80 30 L78 6 L63 20 Z"/><ellipse cx="60" cy="38" rx="27" ry="23"/></g><g class="eyes"><circle cx="50" cy="37" r="6.5" fill="#fff"/><circle cx="70" cy="37" r="6.5" fill="#fff"/><circle cx="51" cy="38" r="2.8" fill="#1F1B2E"/><circle cx="71" cy="38" r="2.8" fill="#1F1B2E"/></g><path d="M52 50 Q60 55 68 50" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>';
+var AGES=[["joven","Menos de 30"],["adulto","De 30 a 59"],["mayor","60 o más"]];
+function openWelcome(){if($("#welcome"))return;var p=profile||{};
+  var w=document.createElement("div");w.id="welcome";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label","Bienvenida");
+  w.innerHTML='<div class="wwrap"><svg class="wtail" aria-hidden="true"><path d=""/></svg>'+
+    '<section class="wsec"><div class="whead">'+HEAD+'</div><h1>¡Hola! Soy Michi</h1><p class="wsub">Te ayudo con tu tarjeta y tus pagos.</p><span class="wdown" aria-hidden="true">↓</span><button type="button" class="wnext" data-w="go1">Empezar</button></section>'+
+    '<section class="wsec" id="w1"><div class="wbox"><h2><label for="wname">¿Cómo te llamas?</label></h2><input id="wname" type="text" autocomplete="given-name" maxlength="30" placeholder="Tu nombre" value="'+esc(p.name||"")+'"></div><button type="button" class="wnext" data-w="go2">Siguiente ↓</button></section>'+
+    '<section class="wsec" id="w2"><div class="wbox"><h2 id="wageh">¿Cuántos años tienes?</h2><div class="wages" role="group" aria-labelledby="wageh">'+
+      AGES.map(function(a){return '<button type="button" data-w="age" data-v="'+a[0]+'" aria-pressed="'+(p.age===a[0])+'">'+a[1]+'</button>'}).join("")+
+      '</div><p class="whint">Así te explico mejor. Se guarda solo en tu celular.</p></div></section>'+
+    '<section class="wsec wend" id="w3">'+mi("feliz")+'<h1 id="wbye">¡Qué gusto!</h1><p class="wsub">Ya podemos empezar.</p><button type="button" class="btn" data-w="done">Empezar</button></section>'+
+    '</div>';
+  document.body.appendChild(w);document.body.style.overflow="hidden";
+  var sel=p.age||"";
+  function bye(){var n=($("#wname")||{}).value||"";n=n.trim();$("#wbye").textContent=n?"¡Qué gusto, "+n+"!":"¡Qué gusto!"}
+  function to(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:calm()?"auto":"smooth",block:"center"})}
+  w.addEventListener("input",bye);bye();
+  w.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="wname"){e.preventDefault();e.target.blur();to("w2")}});
+  w.addEventListener("click",function(e){var b=e.target.closest("[data-w]");if(!b)return;var k=b.dataset.w;
+    if(k==="go1"){to("w1");setTimeout(function(){var i=$("#wname");if(i)i.focus({preventScroll:true})},calm()?0:450)}
+    else if(k==="go2"){to("w2")}
+    else if(k==="age"){sel=b.dataset.v;w.querySelectorAll('[data-w="age"]').forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});setTimeout(function(){to("w3")},250)}
+    else if(k==="done"){var n=(($("#wname")||{}).value||"").trim().slice(0,30),first=!profile;
+      profile={name:n,age:sel,at:Date.now()};store.set("tc_profile",JSON.stringify(profile));
+      if(first&&sel==="mayor"&&store.get("tc_size")===null){si=1;store.set("tc_size",si);applyScale()}
+      closeWelcome()}});
+  var tail=w.querySelector(".wtail"),path=tail.querySelector("path"),samples=[],len=0;
+  function build(){var wrap=w.querySelector(".wwrap"),W=wrap.clientWidth,H=wrap.scrollHeight,r0=wrap.getBoundingClientRect();
+    tail.setAttribute("width",W);tail.setAttribute("height",H);tail.setAttribute("viewBox","0 0 "+W+" "+H);
+    function box(el){var r=el.getBoundingClientRect();return {t:r.top-r0.top,b:r.bottom-r0.top,l:r.left-r0.left,r:r.right-r0.left}}
+    var secs=[].slice.call(w.querySelectorAll(".wsec")),m=Math.max(13,(W-336)/2-14);
+    function cbox(sec){var ks=[].slice.call(sec.children).filter(function(c){return c.offsetHeight}),a=box(ks[0]),z=box(ks[ks.length-1]);return {t:a.t,b:z.b}}
+    var head=box(w.querySelector(".whead")),side=W-m,y=head.t+head.b*0+ (head.b-head.t)*.75,x=head.r-22;
+    var d="M"+x+" "+y+" C"+(x+30)+" "+(y+4)+" "+side+" "+(y+10)+" "+side+" "+(y+60);y+=60;
+    for(var k=0;k<secs.length;k++){var cb=cbox(secs[k]);
+      if(k<secs.length-1){var nb=cbox(secs[k+1]),cy=(cb.b+nb.t)/2,other=side===m?W-m:m,h=Math.min(70,(nb.t-cb.b)/2-10);
+        d+=" L"+side+" "+(cy-h)+" C"+side+" "+cy+" "+other+" "+(cy)+" "+other+" "+(cy+h);side=other;y=cy+h}
+      else{var ey=cb.b+40;d+=" L"+side+" "+(ey-30)+" C"+side+" "+(ey+10)+" "+(side===m?side+50:side-50)+" "+(ey+12)+" "+(side===m?side+46:side-46)+" "+(ey-14)}}
+    path.setAttribute("d",d);len=path.getTotalLength();samples=[];
+    for(var L=0;L<=len;L+=12){samples.push([L,path.getPointAtLength(L).y])}
+    path.style.strokeDasharray=len+" "+len;draw()}
+  function draw(){if(!len)return;if(calm()){path.style.strokeDashoffset=0;return}
+    if(w.scrollTop+w.clientHeight>=w.scrollHeight-6){path.style.strokeDashoffset=0;return}
+    var target=w.scrollTop+w.clientHeight*.62,best=0;
+    for(var i=0;i<samples.length;i++){if(samples[i][1]<=target)best=samples[i][0];else if(samples[i][1]>target+200)break}
+    path.style.strokeDashoffset=Math.max(0,len-best)}
+  w.addEventListener("scroll",draw,{passive:true});
+  window.addEventListener("resize",build);
+  w._unbind=function(){window.removeEventListener("resize",build)};
+  requestAnimationFrame(function(){build();setTimeout(build,600)});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(build)}
+function closeWelcome(){var w=$("#welcome");if(!w)return;if(w._unbind)w._unbind();document.body.style.overflow="";
+  if(calm()){w.remove()}else{w.classList.add("out");setTimeout(function(){w.remove()},350)}
+  go("inicio");setTimeout(function(){window.scrollTo(0,0)},60);if(hiName())toast("¡Hola, "+hiName()+"! Empecemos.")}
+/* ayudas cortas en cada pestaña, hasta tocar «Entendido» */
+var TIPS={inicio:"Aquí ves cuánto pagar y hasta cuándo.",cargar:"Aquí anotas lo que dice tu estado de cuenta.",cobros:"Aquí anotas Netflix, Spotify y otros cobros.",avisos:"Aquí ves tus fechas y activas los avisos.",michi:"Acaricia a Michi y aprende algo nuevo."};
+var TIPS_MAYOR={inicio:"Aquí ves cuánto pagar. Ve con calma, no se borra nada.",cargar:"Copia los números de tu estado de cuenta. Si te equivocas, lo cambias después.",cobros:"Anota lo que te cobran cada mes. Te aviso un día antes.",avisos:"Toca «Activar avisos» y te llega un mensaje al celular.",michi:"Toca a Michi para aprender algo nuevo."};
+var tipsSeen=(function(){try{return JSON.parse(store.get("tc_tips")||"{}")||{}}catch(e){return {}}})();
+function tipHtml(tab){if(!profile||tipsSeen[tab])return "";var t=(ageGroup()==="mayor"?TIPS_MAYOR:TIPS)[tab];if(!t)return "";
+  return '<div class="tip">'+mi("asomado")+'<p>'+esc(t)+'</p><button type="button" data-a="tipok" data-v="'+tab+'">Entendido</button></div>'}
+/* consejos según la edad */
+var FORYOU={joven:["Pagar el total cada mes te arma un buen historial. Eso te ayuda a conseguir créditos después.","No saques efectivo con la tarjeta: cobra intereses desde el primer día.","Usa menos del 30% de tu línea. Los bancos lo ven bien."],
+  adulto:["Revisa tus cobros automáticos cada mes. Es fácil olvidar uno que ya no usas.","Pagar solo el mínimo sale caro: lo demás paga intereses.","Si tienes varias tarjetas, paga primero la de interés más alto."],
+  mayor:["Tu banco nunca te pide tu clave por llamada ni por mensaje.","Si te llaman por un premio o una deuda, cuelga y llama tú a tu banco.","Paga el total del mes y no pagas intereses."]};
+function forYouCard(){var g=ageGroup();if(!FORYOU[g])return "";var L=FORYOU[g],i=Math.floor(Date.now()/864e5)%L.length;
+  return '<div class="card foryou"><h2>💡 Para ti</h2><p>'+esc(L[i])+'</p></div>'}
 /* ---------- avisos al celular (notificaciones) ---------- */
 var PUSH_API="https://tarjeta-clara-avisos.zepdayan.workers.dev";
 var WEB=typeof claude==="undefined"&&window.isSecureContext&&"serviceWorker" in navigator;
@@ -1051,7 +1153,9 @@ function installCard(){if(!WEB)return "";
 /* ---------- render ---------- */
 function render(){
   var v={inicio:viewInicio,cargar:viewCargar,cobros:viewCobros,avisos:viewAvisos,michi:viewMichi,aprender:viewAprender}[state.tab]();
-  $("#main").innerHTML=v+(state.tab==="inicio"?pushPrompt()+installCard():"");countUp();if(state.tab==="michi")bindPet();var mt=document.querySelector('.tabs [data-tab="michi"]');if(mt){var mw=michiMood().p==="alerta";mt.classList.toggle("worry",mw);mt.setAttribute("aria-label",mw?"Michi: tiene un aviso":"Michi")}
+  var hi=state.tab==="inicio"&&hiName()?'<p class="hi">Hola, '+esc(hiName())+' 👋</p>':"";
+  $("#main").innerHTML=hi+tipHtml(state.tab)+v+(state.tab==="inicio"?forYouCard()+pushPrompt()+installCard():"");
+  if(ageGroup()==="joven"&&state.tab==="inicio"){var dd=document.querySelector("#main details");if(dd)dd.open=true}countUp();if(state.tab==="michi")bindPet();var mt=document.querySelector('.tabs [data-tab="michi"]');if(mt){var mw=michiMood().p==="alerta";mt.classList.toggle("worry",mw);mt.setAttribute("aria-label",mw?"Michi: tiene un aviso":"Michi")}
   document.querySelectorAll(".tabs button").forEach(function(b){if(b.dataset.tab===state.tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   if(state.tab==="inicio"&&state.card){var s=$("#simIn"),rg=$("#simR");if(s){s.addEventListener("input",updateSim);updateSim()}
     if(rg&&s)rg.addEventListener("input",function(){s.value=(+rg.value).toFixed(2);updateSim()})}
@@ -1136,6 +1240,8 @@ document.addEventListener("click",function(e){
   var a=t.dataset.a,c=state.card;
   if(subAction(a,t))return;
   if(a==="pet"){doPet();return}
+  if(a==="tipok"){tipsSeen[t.dataset.v]=1;store.set("tc_tips",JSON.stringify(tipsSeen));var tp=t.closest(".tip");if(tp)tp.remove();return}
+  if(a==="profile"){openWelcome();return}
   if(a==="install"){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;render()})}return}
   if(a==="size+"){si=Math.min(2,si+1);store.set("tc_size",si);applyScale()}
   else if(a==="size-"){si=Math.max(0,si-1);store.set("tc_size",si);applyScale()}
@@ -1155,6 +1261,7 @@ document.addEventListener("click",function(e){
 
 render();
 initCloud();
+if(!profile)openWelcome();
 (function(){if(typeof claude==="undefined"||!claude.use)return;
   claude.use("sample").then(function(sm){if(!sm)return;return Promise.resolve(sm.limits?sm.limits():{images:true}).then(function(l){if(l&&l.images===false)return;state.photoOK=true;if(state.tab==="cargar")render()})}).catch(function(){})})();
 (function(){var sp=document.getElementById("splash"),rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;if(!sp)return;if(rm){sp.remove();document.body.classList.remove("boot");return}setTimeout(function(){sp.remove();document.body.classList.remove("boot")},1800)})();
