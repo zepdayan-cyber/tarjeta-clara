@@ -822,7 +822,7 @@ function downloadIcs(){
   if(!r.count){toast("Ya pasaron todas las fechas. Carga tu nuevo estado de cuenta o agrega cobros.");return}
   saveFile("recordatorios-tarjeta-clara.ics",new Blob([r.text],{type:"text/calendar;charset=utf-8"}),"Listo. Abre el archivo y elige «Agregar al calendario».","No se guardó el archivo. Puedes intentarlo de nuevo.")}
 /* ---------- avisos al celular (notificaciones) ---------- */
-var PUSH_API="";
+var PUSH_API="https://tarjeta-clara-avisos.zepdayan.workers.dev";
 var WEB=typeof claude==="undefined"&&window.isSecureContext&&"serviceWorker" in navigator;
 var push={busy:false,on:store.get("tc_push")==="1",timer:null};
 function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
