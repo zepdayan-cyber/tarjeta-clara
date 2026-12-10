@@ -395,8 +395,10 @@ h1,h2,.pk,.vcard b,.subrow .tx b,.subrow .tx small,.rem b,.amt b,.factx{overflow
 #welcome .wwrap{position:relative;max-width:30rem;margin:0 auto;padding:calc(1.2rem + env(safe-area-inset-top,0px)) 1.25rem calc(3rem + env(safe-area-inset-bottom,0px))}
 #welcome svg.wtail{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
 #welcome .wtail .ttip{transition:opacity .2s}
-#welcome .wtail .ttip path{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
-#welcome .wtail>path{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+#welcome .wtail .ttip path{fill:none;stroke:#1F1B2E;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
+#welcome .wtail .tsrc{fill:none;stroke:none}
+#welcome .wtail .tfill{fill:#1F1B2E;stroke:#1F1B2E;stroke-width:.6;stroke-linejoin:round}
+#welcome .wtail>path.x{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
 #welcome .wsec{position:relative;z-index:1;min-height:72vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 #welcome .wsec#w0{min-height:88vh;justify-content:flex-start;padding-top:4vh}
 #welcome .wcat{position:absolute;left:0;top:0;width:9.5rem;z-index:2}
@@ -866,7 +868,7 @@ var HEAD='<svg viewBox="0 0 160 100" aria-hidden="true"><g fill="#1F1B2E" stroke
 var AGES=[["joven","Menos de 30"],["adulto","De 30 a 59"],["mayor","60 o más"]];
 function openWelcome(){if($("#welcome"))return;var p=profile||{};
   var w=document.createElement("div");w.id="welcome";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label","Bienvenida");
-  w.innerHTML='<div class="wwrap"><svg class="wtail" aria-hidden="true"><path d=""/><g class="ttip"><path d="M-2 0 C16 0 30 9 30 24 C30 36 16 39 12 28"/></g></svg><div class="wcat" aria-hidden="true">'+HEAD+'</div>'+
+  w.innerHTML='<div class="wwrap"><svg class="wtail" aria-hidden="true"><path class="tsrc" d=""/><path class="tfill" d=""/><g class="ttip"><path d="M-2 0 C16 0 30 9 30 24 C30 36 16 39 12 28"/></g></svg><div class="wcat" aria-hidden="true">'+HEAD+'</div>'+
     '<section class="wsec" id="w0"><div class="wslot" data-side="r"></div><h1>¡Hola! Soy Michi</h1><p class="wsub">Te ayudo con tu tarjeta y tus pagos.</p><span class="wdown" aria-hidden="true">↓</span><button type="button" class="wnext" data-w="go1">Empezar</button></section>'+
     '<section class="wsec" id="w1"><div class="wbox"><h2><label for="wname">¿Cómo te llamas?</label></h2><input id="wname" type="text" autocomplete="given-name" maxlength="30" placeholder="Tu nombre" value="'+esc(p.name||"")+'"></div><button type="button" class="wnext" data-w="go2">Siguiente ↓</button></section>'+
     '<section class="wsec" id="w2"><div class="wbox"><h2 id="wageh">¿Cuántos años tienes?</h2><div class="wages" role="group" aria-labelledby="wageh">'+
@@ -896,7 +898,14 @@ function openWelcome(){if($("#welcome"))return;var p=profile||{};
   function tipAt(L){L=Math.max(2,Math.min(len,L));var a=path.getPointAtLength(L),b=path.getPointAtLength(L-2),ang=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI;
     var dx=a.x-b.x,dy=a.y-b.y,flip=(Math.abs(dx)>Math.abs(dy)?dx>0:(-dy)*(W/2-a.x)<0)?" scale(1 -1)":"";
     tip.setAttribute("transform","translate("+a.x.toFixed(1)+" "+a.y.toFixed(1)+") rotate("+ang.toFixed(1)+")"+flip);tip.style.opacity=L>8?1:0}
-  function show(L){shown=Math.max(0,Math.min(len,L));path.style.strokeDashoffset=len-shown;if(shown<8)tip.style.opacity=0;else tipAt(shown)}
+  var fillP=tail.querySelector(".tfill"),smp=[];
+  function sample(){smp=[];for(var s0=0;s0<=len;s0+=4){var a=path.getPointAtLength(s0),b=path.getPointAtLength(Math.min(len,s0+1)),c=path.getPointAtLength(Math.max(0,s0-1)),dx=b.x-c.x,dy=b.y-c.y,n=Math.hypot(dx,dy)||1;smp.push([s0,a.x,a.y,-dy/n,dx/n])}}
+  function wAt(s0,L){var w=15;if(s0<90)w=15+3*(1-s0/90);var r=L-s0;if(r<140)w=10+(w-10)*(r/140);return w}
+  function show(L){shown=Math.max(0,Math.min(len,L));if(shown<8){fillP.setAttribute("d","");tip.style.opacity=0;return}
+    var A=[],B=[];for(var i=0;i<smp.length&&smp[i][0]<=shown;i++){var q=smp[i],h=wAt(q[0],shown)/2;A.push((q[1]+q[3]*h).toFixed(1)+" "+(q[2]+q[4]*h).toFixed(1));B.push((q[1]-q[3]*h).toFixed(1)+" "+(q[2]-q[4]*h).toFixed(1))}
+    var e=path.getPointAtLength(shown),e2=path.getPointAtLength(shown-1),ex=e.x-e2.x,ey=e.y-e2.y,en=Math.hypot(ex,ey)||1,hh=5;
+    A.push((e.x-ey/en*hh).toFixed(1)+" "+(e.y+ex/en*hh).toFixed(1));B.push((e.x+ey/en*hh).toFixed(1)+" "+(e.y-ex/en*hh).toFixed(1));
+    fillP.setAttribute("d","M"+A.join(" L")+" L"+B.reverse().join(" L")+"Z");tipAt(shown)}
   function animTo(goal,ms){cancelAnimationFrame(anim);if(calm()||!ms){show(goal);return}
     var from=shown,t0=performance.now();(function step(t){var k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);show(from+(goal-from)*e);if(k<1)anim=requestAnimationFrame(step)})(t0)}
   function layout(){W=wrap.clientWidth;var H=wrap.scrollHeight;tail.setAttribute("width",W);tail.setAttribute("height",H);tail.setAttribute("viewBox","0 0 "+W+" "+H);
@@ -909,7 +918,7 @@ function openWelcome(){if($("#welcome"))return;var p=profile||{};
       meas.setAttribute("d",d);stops[k]=meas.getTotalLength();
       if(k<secs.length-1){var nx=secs[k+1].querySelector(".wbox,h1,.btn"),nt=box(nx).t,other=side===m?W-m:m,yB=Math.max(endY+140,nt-30);
         d+=" C"+(xs+inn*110).toFixed(1)+" "+endY.toFixed(1)+" "+other+" "+(yB-110).toFixed(1)+" "+other+" "+yB.toFixed(1);side=other}});
-    path.setAttribute("d",d);len=path.getTotalLength();path.style.strokeDasharray=len+" "+len;show(stops[stage])}
+    path.setAttribute("d",d);len=path.getTotalLength();sample();show(stops[stage])}
   function grow(k){if(k<=stage||!len)return;stage=k;animTo(stops[k],900)}
   w._grow=grow;
   function onScroll(){var c=w.scrollTop+w.clientHeight/2,best=0,bd=1e9;secs.forEach(function(s,i){var d=Math.abs(s.offsetTop+s.offsetHeight/2-c);if(d<bd){bd=d;best=i}});grow(best)}
