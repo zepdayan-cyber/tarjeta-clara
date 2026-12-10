@@ -404,7 +404,7 @@ a{color:var(--blue-ink);font-weight:700}
 .hearts svg{position:absolute;width:1.6rem;height:1.6rem;animation:heart 1.1s ease-out forwards}
 @keyframes heart{from{transform:translateY(0) scale(.5);opacity:1}to{transform:translateY(-5rem) scale(1.1);opacity:0}}
 .love{display:flex;align-items:center;gap:.7rem;margin:.6rem 0 0;font-weight:800}
-.lbar{flex:1;height:1rem;border-radius:99px;background:var(--soft);overflow:hidden}
+.lhearts{display:flex;gap:.25rem;font-size:1.5rem;line-height:1}.lhearts i{font-style:normal;color:var(--soft);transition:color .3s,transform .3s}.lhearts i.on{color:#E6607F;animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}.love{justify-content:center}
 .lbar i{display:block;height:100%;border-radius:99px;background:var(--brand);transition:width .4s cubic-bezier(.2,1.2,.4,1)}
 .factcard .bubble{display:inline-block;font-weight:900;color:var(--primary);margin:0 0 .3rem}
 .factcard .factx{font-size:1.2rem;font-weight:700;margin:.2rem 0 0}
@@ -507,7 +507,7 @@ body.dark .card,body.dark .card.hero,body.dark .btn.alt,body.dark .btn.danger,bo
 body.dark .cgrid .day:not(.due):not(.recom):not(.aviso):not(.sub):not(.corte):not(.today):not(.empty){background:var(--card);color:var(--ink)}
 body.dark .petroom{background:linear-gradient(#2B2740 0 70%,#1C1A28 70%)}
 body.dark .michi [fill="#13132e"]:not(.pup){fill:#F6F3EC}body.dark .michi [stroke="#13132e"]{stroke:#F6F3EC}body.dark .michi .eyes [fill="#ffffff"]{fill:#E9B43A}body.dark .michi .pup{fill:#13132e}body.dark .michi .yeye [stroke="#ffffff"]{stroke:#13132e}body.dark #welcome .wtail>path,body.dark #welcome .wtail .ttip path{stroke:#F6F3EC}body.dark svg[viewBox="0 0 120 100"] [fill="#1F1B2E"]:not([r="2.3"]){fill:#F6F3EC}body.dark svg[viewBox="0 0 120 100"] [stroke="#1F1B2E"]{stroke:#F6F3EC}body.dark svg[viewBox="0 0 120 100"] circle[fill="#fff"]{fill:#E9B43A}
-body.dark #welcome .wnext,body.dark #welcome .wages button[aria-pressed=true]{color:#C9BBFF}body.dark .btn:not(.alt):not(.danger){color:#fff}.pethd{margin-top:1.6rem}.moodbox{display:flex;align-items:center;justify-content:center;min-height:4.3em;margin-top:.2rem}.moodbox .mood{margin:0}.petroom,body.dark .petroom{background:var(--card)}.petbtn::before{content:"";position:absolute;left:6%;right:6%;bottom:-.5rem;height:1.1rem;border-radius:50%;background:rgba(31,27,46,.08)}body.dark .petbtn::before{background:rgba(255,255,255,.07)}.mood,.mood.alerta,.mood.feliz,.mood.dormido,.factcard .bubble,body.dark .mood.alerta,body.dark .mood.dormido{color:var(--ink)!important}body.dark .mood.dormido{background:var(--soft);color:var(--ink)}body.dark .mood.alerta{background:var(--warn-bg);color:#FFD27A}body.dark .tip{background:var(--soft);border-color:#4D4380}
+body.dark #welcome .wnext,body.dark #welcome .wages button[aria-pressed=true]{color:#C9BBFF}body.dark .btn:not(.alt):not(.danger){color:#fff}.pethd{margin-top:1.6rem}.moodbox{display:flex;align-items:center;justify-content:center;min-height:4.3em;margin-top:.2rem}.moodbox .mood{margin:0}.petroom,body.dark .petroom{background:var(--card);border-color:transparent}.petbtn::before{content:"";position:absolute;left:1%;right:2%;bottom:calc(19% - 11px);height:18px;border-radius:50%;background:rgba(31,27,46,.13)}.petbtn:has(.m-echado)::before{left:6%;right:5%;bottom:calc(23% - 11px)}.petbtn:has(.m-alerta)::before{left:27%;right:29%;bottom:calc(15% + 0px)}body.dark .petbtn::before{background:rgba(0,0,0,.45)}.mood,.mood.alerta,.mood.feliz,.mood.dormido,.factcard .bubble,body.dark .mood.alerta,body.dark .mood.dormido{color:var(--ink)!important}.mood,.mood.alerta,.mood.feliz,.mood.dormido,body.dark .mood.alerta,body.dark .mood.dormido,body.dark .mood.feliz{background:var(--soft)!important}body.dark .mood.dormido{background:var(--soft);color:var(--ink)}body.dark .mood.alerta{background:var(--warn-bg);color:#FFD27A}body.dark .tip{background:var(--soft);border-color:#4D4380}
 body.dark .bubble,body.dark .rec,body.dark .note{color:var(--ink)}
 </style>
 </head>
@@ -711,6 +711,7 @@ var FACTS=[T("Si pagas el «pago del mes» completo antes de tu fecha de pago, n
 var pet=(function(){var o;try{o=JSON.parse(store.get("tc_pet")||"null")}catch(e){o=null}o=o&&typeof o==="object"?o:{};
   return {n:+o.n||0,seen:Array.isArray(o.seen)?o.seen.filter(function(i){return i>=0&&i<FACTS.length}):[],day:o.day||"",love:+o.love||0,last:typeof o.last==="number"?o.last:-1}})();
 function petSave(){store.set("tc_pet",JSON.stringify(pet))}
+function loveHearts(lv){var n=Math.round(lv/20),h="";for(var i=0;i<5;i++)h+='<i class="'+(i<n?"on":"")+'">♥</i>';return h}
 function loveToday(){return pet.day===ymd(today0())?Math.min(100,pet.love):0}
 function factHtml(){if(pet.last<0)return T('<span class="bubble">Prrr…</span><p class="factx">Acaríciame y te cuento algo útil sobre tu plata.</p>');
   return T('<span class="bubble">Prrr… ¿sabías que…?</span><p class="factx">')+esc(FACTS[pet.last])+'</p>'}
@@ -726,7 +727,7 @@ function michiMood(){var worst=null,subN=null,subName="",has=false,t=today0();
 function viewMichi(){var lv=loveToday(),seen=pet.seen.slice().sort(function(a,b){return a-b});
   var h=T('<h2 class="pethd">Cuida a Michi</h2><p class="muted">Acarícialo y te cuenta un dato.</p>')+
    T('<div class="card petroom"><button type="button" class="petbtn" id="petbtn" data-a="pet" aria-label="Acariciar a Michi">')+petPose(michiMood().p)+'</button><div class="hearts" id="hearts" aria-hidden="true"></div>'+
-   T('<div class="love"><span>Cariño de hoy</span><span class="lbar" role="img" aria-label="Cariño de hoy: ')+lv+T(' por ciento"><i id="lbar" style="width:')+lv+'%"></i></span></div>'+
+   T('<div class="love"><span>Cariño de hoy</span><span class="lhearts" role="img" aria-label="Cariño de hoy: ')+lv+T(' por ciento"><span id="lbar">')+loveHearts(lv)+'</span></span></div>'+
    '<div class="moodbox"><span class="mood '+michiMood().p+'" id="petmood">'+esc(michiMood().t)+'</span></div></div>'+
    '<div class="card factcard" id="fact" aria-live="polite">'+factHtml()+'</div>'+
    T('<p class="hint" id="petcount">Datos extra: <b>')+seen.length+T(' de ')+FACTS.length+'</b></p>';
@@ -760,7 +761,7 @@ function doPet(){var now=Date.now();if(doPet.t&&now-doPet.t<900)return;doPet.t=n
   b.innerHTML=MI.echado;michiDilate(1300);b.classList.remove("purr");void b.offsetWidth;b.classList.add("purr");
   clearTimeout(doPet.h);doPet.h=setTimeout(function(){var x=$("#petbtn");if(x){x.innerHTML=petPose(michiMood().p);michiEyes.start()}},1400);
   if(f){f.innerHTML=factHtml();f.classList.remove("new");void f.offsetWidth;f.classList.add("new")}
-  if(lb)lb.style.width=loveToday()+"%";if(lb&&lb.parentNode)lb.parentNode.setAttribute("aria-label",T("Cariño de hoy: ")+loveToday()+T(" por ciento"));
+  if(lb)lb.innerHTML=loveHearts(loveToday());if(lb&&lb.parentNode)lb.parentNode.setAttribute("aria-label",T("Cariño de hoy: ")+loveToday()+T(" por ciento"));
   if(pc)pc.innerHTML=T('Datos extra: <b>')+pet.seen.length+T(' de ')+FACTS.length+'</b>';
   if(hs&&!calm())for(var j=0;j<3;j++){var e=document.createElement("span");e.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8.2 3.2 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.6 0 5.8 3.7 4.3 7.2C19.5 16.4 12 21 12 21z" fill="'+(j%2?"#FFC83D":"#6C47FF")+'"/></svg>';
     var sv=e.firstChild;sv.style.left=(35+Math.random()*30)+"%";sv.style.top=(25+Math.random()*25)+"%";sv.style.animationDelay=(j*.12)+"s";hs.appendChild(sv);
