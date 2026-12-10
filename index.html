@@ -349,7 +349,7 @@ a{color:var(--blue-ink);font-weight:700}
 @keyframes yeye{0%,100%{transform:none}30%,65%{transform:translateY(-22px)}}
 @keyframes yawnm{0%,100%{transform:scale(0)}30%,65%{transform:scale(1)}}
 .perchh{display:flow-root}
-.mi.perch{float:right;width:3.4rem;margin:-.35rem -.2rem .2rem .7rem;pointer-events:none}
+.mi.perch{float:right;width:3.4rem;margin:-.9rem -1rem .5rem .7rem;pointer-events:none}
 #welcome .wcat .michi{animation:none}
 @keyframes blink1{50%{transform:scaleY(.1)}}
 @keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}
@@ -518,7 +518,7 @@ body.dark .bubble,body.dark .rec,body.dark .note{color:var(--ink)}
  .tabs{left:50%;right:auto;transform:translateX(-50%);width:min(36rem,calc(100% - 2rem));bottom:.8rem;border:2px solid var(--line);border-bottom-width:5px;border-radius:22px;padding:.1rem .4rem;box-shadow:0 10px 30px rgba(31,27,46,.10)}
  body{padding-bottom:calc(7.5rem + env(safe-area-inset-bottom,0px))}
  #toast{bottom:calc(7rem + env(safe-area-inset-bottom,0px))}
- main[data-view=avisos]:has(.emptycal){column-count:1;max-width:46rem;margin-left:auto;margin-right:auto}
+ main[data-view=avisos]:has(.emptycal){column-count:1}
  .emptycal{text-align:center}.emptycal .mi.empty{width:9rem}
  .icols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.25rem;align-items:start}
  main[data-view=avisos]{column-count:2;column-gap:1.25rem}
@@ -534,9 +534,8 @@ body.dark .bubble,body.dark .rec,body.dark .note{color:var(--ink)}
  .tabs button{flex-direction:row;justify-content:flex-start;gap:.8rem;min-height:3.4rem;margin:0;padding:0 .9rem;font-size:1.05rem;background:transparent}
  .tabs button[aria-current=page] svg{width:2.4rem;height:2rem}
  .tabs button.worry::after{top:.6rem;right:auto;left:2.4rem}
- main{max-width:68rem;padding:2rem 2.5rem}
+ main,main[data-view]{max-width:60rem;padding:2rem 2.5rem;margin:0 auto}
  .icols{gap:1.75rem}main[data-view=avisos]{column-gap:1.75rem}
- main[data-view=cargar],main[data-view=cobros],main[data-view=aprender]{max-width:46rem;margin:0 auto}
  .syncbar{margin-left:auto;margin-right:auto}
  #toast{bottom:2rem;left:calc(50% + 8rem)}
 }
