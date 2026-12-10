@@ -395,8 +395,7 @@ h1,h2,.pk,.vcard b,.subrow .tx b,.subrow .tx small,.rem b,.amt b,.factx{overflow
 #welcome .wwrap{position:relative;max-width:30rem;margin:0 auto;padding:calc(1.2rem + env(safe-area-inset-top,0px)) 1.25rem calc(3rem + env(safe-area-inset-bottom,0px))}
 #welcome svg.wtail{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
 #welcome .wtail .ttip{transition:opacity .2s}
-#welcome .wtail .ttip path:first-child{fill:#1F1B2E;stroke:none}
-#welcome .wtail .ttip path+path{stroke:#3A3350}
+#welcome .wtail .ttip path{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
 #welcome .wtail>path{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
 #welcome .wsec{position:relative;z-index:1;min-height:72vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 #welcome .wsec:first-child{min-height:88vh;justify-content:flex-start;padding-top:2vh}
@@ -864,7 +863,7 @@ var HEAD='<svg viewBox="0 0 160 100" aria-hidden="true"><g fill="#1F1B2E" stroke
 var AGES=[["joven","Menos de 30"],["adulto","De 30 a 59"],["mayor","60 o más"]];
 function openWelcome(){if($("#welcome"))return;var p=profile||{};
   var w=document.createElement("div");w.id="welcome";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label","Bienvenida");
-  w.innerHTML='<div class="wwrap"><svg class="wtail" aria-hidden="true"><path d=""/><g class="ttip"><path d="M-14 -6.5 C-4 -7 4 -14 15 -13 C27 -12 31 -1 26 7 C21 14 9 12 2 9 C-4 7 -9 6.5 -14 6.5 Z"/><path d="M16 -8 Q22 -6 23 0" fill="none" stroke="#3A3350" stroke-width="2.5" stroke-linecap="round"/></g></svg>'+
+  w.innerHTML='<div class="wwrap"><svg class="wtail" aria-hidden="true"><path d=""/><g class="ttip"><path d="M-2 0 C10 0 20 6 20 16 C20 24 10 26 8 18"/></g></svg>'+
     '<section class="wsec"><div class="whead">'+HEAD+'</div><h1>¡Hola! Soy Michi</h1><p class="wsub">Te ayudo con tu tarjeta y tus pagos.</p><span class="wdown" aria-hidden="true">↓</span><button type="button" class="wnext" data-w="go1">Empezar</button></section>'+
     '<section class="wsec" id="w1"><div class="wbox"><h2><label for="wname">¿Cómo te llamas?</label></h2><input id="wname" type="text" autocomplete="given-name" maxlength="30" placeholder="Tu nombre" value="'+esc(p.name||"")+'"></div><button type="button" class="wnext" data-w="go2">Siguiente ↓</button></section>'+
     '<section class="wsec" id="w2"><div class="wbox"><h2 id="wageh">¿Cuántos años tienes?</h2><div class="wages" role="group" aria-labelledby="wageh">'+
@@ -888,7 +887,8 @@ function openWelcome(){if($("#welcome"))return;var p=profile||{};
       closeWelcome()}});
   var tail=w.querySelector(".wtail"),path=tail.querySelector("path"),tip=tail.querySelector(".ttip"),samples=[],len=0;
   function tipAt(L){L=Math.max(2,Math.min(len,L));var a=path.getPointAtLength(L),b=path.getPointAtLength(L-2),ang=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI;
-    tip.setAttribute("transform","translate("+a.x.toFixed(1)+" "+a.y.toFixed(1)+") rotate("+ang.toFixed(1)+")");tip.style.opacity=L>8?1:0}
+    var dx=a.x-b.x,dy=a.y-b.y,cx=(+tail.getAttribute("width")||0)/2,flip=(-dy)*(cx-a.x)<0?" scale(1 -1)":"";
+    tip.setAttribute("transform","translate("+a.x.toFixed(1)+" "+a.y.toFixed(1)+") rotate("+ang.toFixed(1)+")"+flip);tip.style.opacity=L>8?1:0}
   function build(){var wrap=w.querySelector(".wwrap"),W=wrap.clientWidth,H=wrap.scrollHeight,r0=wrap.getBoundingClientRect();
     tail.setAttribute("width",W);tail.setAttribute("height",H);tail.setAttribute("viewBox","0 0 "+W+" "+H);
     function box(el){var r=el.getBoundingClientRect();return {t:r.top-r0.top,b:r.bottom-r0.top,l:r.left-r0.left,r:r.right-r0.left}}
