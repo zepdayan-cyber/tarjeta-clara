@@ -349,7 +349,7 @@ a{color:var(--blue-ink);font-weight:700}
 @keyframes yeye{0%,100%{transform:none}30%,65%{transform:translateY(-22px)}}
 @keyframes yawnm{0%,100%{transform:scale(0)}30%,65%{transform:scale(1)}}
 .perchh{display:flow-root}
-.mi.perch{float:right;position:relative;z-index:3;width:3.4rem;margin:-.9rem -1rem .5rem .7rem;pointer-events:none}.perch.ptl svg.michi path[fill="none"]{display:none}.ptail{position:absolute;right:-1.15rem;top:calc(100% - 10px);width:.9rem;height:3.6rem;overflow:visible}.ptail path{fill:none;stroke:#13132e;stroke-width:5px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}body.dark .ptail path{stroke:#F6F3EC}
+.mi.perch{float:right;position:relative;z-index:3;width:3.4rem;margin:-.9rem -1rem .5rem .7rem;pointer-events:none}.mi.perch.m-echado,.mi.perch:has(.m-echado){width:4.6rem;margin:-.6rem -.6rem .4rem .7rem}
 #welcome .wcat .michi{animation:none}
 @keyframes blink1{50%{transform:scaleY(.1)}}
 @keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}
@@ -1413,12 +1413,11 @@ function installCard(){if(!WEB)return "";
   return "";
 }
 /* ---------- un Michi sentado sobre la primera tarjeta de cada pestaña ---------- */
-var PERCH={cargar:"asomado",cobros:"echado",avisos:"sentado",aprender:"asomado"};
+var PERCH={cargar:"echado",cobros:"echado",avisos:"echado",aprender:"echado"};
 function perchMichi(){var p=PERCH[state.tab],m=$("#main");if(!p||!m)return;
   var own=[].some.call(m.querySelectorAll(".michi"),function(x){return !x.closest(".tip")});if(own)return;
   var cards=m.querySelectorAll(".card"),h=null;for(var i=0;i<cards.length;i++){var c=cards[i],f=c.firstElementChild;if(c.classList.contains("tip"))continue;if(f&&/^H[1-3]$/.test(f.tagName))h=f;break}var h1=m.querySelector("h1");if(h1&&(!h||(h1.compareDocumentPosition(h)&4)))h=h1;if(!h)return;
-  if(p==="sentado"&&michiMood().p==="alerta")p="alerta";
-  h.classList.add("perchh");h.insertAdjacentHTML("afterbegin",mi(p,"perch"));var pe=h.querySelector(".perch");if(pe&&h.tagName==="H1"){pe.classList.add("ptl");pe.insertAdjacentHTML("beforeend",'<svg class="ptail" viewBox="0 0 20 64" aria-hidden="true"><path d="M12 0V50c0 9-4 12-11 11"/></svg>')}}
+  h.classList.add("perchh");h.insertAdjacentHTML("afterbegin",mi(p,"perch"))}
 /* ---------- render ---------- */
 function render(){
   var v={inicio:viewInicio,cargar:viewCargar,cobros:viewCobros,avisos:viewAvisos,aprender:viewAprender}[state.tab]();
