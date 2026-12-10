@@ -389,7 +389,10 @@ a{color:var(--blue-ink);font-weight:700}
 .tabs button{font-size:.85rem}
 .petroom{position:relative;text-align:center;background:linear-gradient(#fff 0 70%,#F3ECDD 70%);overflow:hidden}
 .petbtn{display:block;width:12rem;max-width:70%;margin:.4rem auto 0;padding:0;border:0;background:none;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
-.petbtn svg{width:100%;height:auto;overflow:visible;pointer-events:none}
+.petbtn{position:relative;aspect-ratio:367.2/338.9}
+.petbtn svg{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:100%;height:auto;overflow:visible;pointer-events:none}
+.petbtn svg.m-feliz{width:99.3%}.petbtn svg.m-alerta{width:38.6%}.petbtn svg.m-sentado{width:77.3%}
+.petbtn:focus:not(:focus-visible){outline:none}
 .petbtn:active{cursor:grabbing}
 .petbtn.purr svg{animation:purr .12s linear 8}
 @keyframes purr{50%{transform:translateX(1.5px) rotate(.6deg)}}
