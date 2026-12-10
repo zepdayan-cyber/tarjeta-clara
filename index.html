@@ -866,7 +866,7 @@ var HEAD='<svg viewBox="0 0 160 100" aria-hidden="true"><g fill="#1F1B2E" stroke
 var AGES=[["joven","Menos de 30"],["adulto","De 30 a 59"],["mayor","60 o más"]];
 function openWelcome(){if($("#welcome"))return;var p=profile||{};
   var w=document.createElement("div");w.id="welcome";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label","Bienvenida");
-  w.innerHTML='<div class="wwrap"><svg class="wtail" aria-hidden="true"><path d=""/><g class="ttip"><path d="M-2 0 C16 0 30 9 30 24 C30 36 16 39 12 28"/></g></svg><div class="wcat" aria-hidden="true">'+HEAD+'</div>'+
+  w.innerHTML='<div class="wwrap"><svg class="wtail" aria-hidden="true"><path d=""/><g class="ttip"><path d="M-2 0 C10 0 20 6 20 16 C20 24 10 26 8 18"/></g></svg><div class="wcat" aria-hidden="true">'+HEAD+'</div>'+
     '<section class="wsec" id="w0"><div class="wslot" data-side="r"></div><h1>¡Hola! Soy Michi</h1><p class="wsub">Te ayudo con tu tarjeta y tus pagos.</p><span class="wdown" aria-hidden="true">↓</span><button type="button" class="wnext" data-w="go1">Empezar</button></section>'+
     '<section class="wsec" id="w1"><div class="wbox"><h2><label for="wname">¿Cómo te llamas?</label></h2><input id="wname" type="text" autocomplete="given-name" maxlength="30" placeholder="Tu nombre" value="'+esc(p.name||"")+'"></div><button type="button" class="wnext" data-w="go2">Siguiente ↓</button></section>'+
     '<section class="wsec" id="w2"><div class="wbox"><h2 id="wageh">¿Cuántos años tienes?</h2><div class="wages" role="group" aria-labelledby="wageh">'+
@@ -894,7 +894,7 @@ function openWelcome(){if($("#welcome"))return;var p=profile||{};
   var stage=0,len=0,stops=[],shown=0,anim=null,W=0,meas=document.createElementNS("http://www.w3.org/2000/svg","path");
   function box(el){var r=el.getBoundingClientRect(),r0=wrap.getBoundingClientRect();return {t:r.top-r0.top,b:r.bottom-r0.top,l:r.left-r0.left,r:r.right-r0.left}}
   function tipAt(L){L=Math.max(2,Math.min(len,L));var a=path.getPointAtLength(L),b=path.getPointAtLength(L-2),ang=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI;
-    var dx=a.x-b.x,dy=a.y-b.y,flip=(Math.abs(dx)>Math.abs(dy)?dx>0:(-dy)*(W/2-a.x)<0)?" scale(1 -1)":"";
+    var flip=(-(a.y-b.y))*(W/2-a.x)<0?" scale(1 -1)":"";
     tip.setAttribute("transform","translate("+a.x.toFixed(1)+" "+a.y.toFixed(1)+") rotate("+ang.toFixed(1)+")"+flip);tip.style.opacity=L>8?1:0}
   function show(L){shown=Math.max(0,Math.min(len,L));path.style.strokeDashoffset=len-shown;if(shown<8)tip.style.opacity=0;else tipAt(shown)}
   function animTo(goal,ms){cancelAnimationFrame(anim);if(calm()||!ms){show(goal);return}
@@ -903,12 +903,10 @@ function openWelcome(){if($("#welcome"))return;var p=profile||{};
     var s=box(slot),cw=cat.offsetWidth,ch=cat.offsetHeight,cx=s.r-cw,cy=s.b-ch;cat.style.transform="translate("+cx.toFixed(1)+"px,"+cy.toFixed(1)+"px)";
     var m=Math.max(16,(W-336)/2-11),side=W-m,rx=cx+cw*142/160,ry=cy+ch*.7;
     var d="M"+rx.toFixed(1)+" "+ry.toFixed(1)+" C"+(rx+(side-rx)*.75).toFixed(1)+" "+(ry-2).toFixed(1)+" "+side+" "+(ry+14).toFixed(1)+" "+side+" "+(ry+70).toFixed(1);
-    secs.forEach(function(sec,k){var ks=[].slice.call(sec.children).filter(function(x){return x.offsetHeight&&!x.classList.contains("wslot")}),endY=box(ks[ks.length-1]).b+50;
-      var inn=side>W/2?-1:1,xs=side+inn*Math.min(150,W*.38),yA=endY-70;
-      d+=" L"+side+" "+yA.toFixed(1)+" C"+side+" "+(yA+55).toFixed(1)+" "+(xs-inn*70).toFixed(1)+" "+endY.toFixed(1)+" "+xs.toFixed(1)+" "+endY.toFixed(1);
-      meas.setAttribute("d",d);stops[k]=meas.getTotalLength();
-      if(k<secs.length-1){var nx=secs[k+1].querySelector(".wbox,h1,.btn"),nt=box(nx).t,other=side===m?W-m:m,yB=Math.max(endY+140,nt-30);
-        d+=" C"+(xs+inn*110).toFixed(1)+" "+endY.toFixed(1)+" "+other+" "+(yB-110).toFixed(1)+" "+other+" "+yB.toFixed(1);side=other}});
+    secs.forEach(function(sec,k){var ks=[].slice.call(sec.children).filter(function(x){return x.offsetHeight&&!x.classList.contains("wslot")}),endY=box(ks[ks.length-1]).b+34;
+      d+=" L"+side+" "+endY.toFixed(1);meas.setAttribute("d",d);stops[k]=meas.getTotalLength();
+      if(k<secs.length-1){var nx=secs[k+1].querySelector(".wbox,h1,.btn"),nt=box(nx).t,other=side===m?W-m:m,y1=endY+12,y2=Math.max(y1+80,nt-8),kk=(y2-y1)*.62;
+        d+=" L"+side+" "+y1.toFixed(1)+" C"+side+" "+(y1+kk).toFixed(1)+" "+other+" "+(y2-kk).toFixed(1)+" "+other+" "+y2.toFixed(1);side=other}});
     path.setAttribute("d",d);len=path.getTotalLength();path.style.strokeDasharray=len+" "+len;show(stops[stage])}
   function grow(k){if(k<=stage||!len)return;stage=k;animTo(stops[k],900)}
   w._grow=grow;
