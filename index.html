@@ -233,7 +233,11 @@ summary{font-weight:800}
 a{color:var(--blue-ink);font-weight:700}
 #toast{border-radius:16px;font-weight:700}
 .syncbar{max-width:44rem;margin:.5rem auto 0;padding:0 1rem;font-size:.95rem;color:var(--muted);font-weight:700;min-height:1.4rem}
-.syncbar.ok{color:var(--ok)}.syncbar.error,.syncbar.readonly{color:var(--warn)}
+.syncbar.ok,.syncbar.vault{color:var(--ok)}
+.vacode{font:800 1.35rem/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;background:var(--soft,#EDE7FF);border-radius:14px;padding:.8rem .5rem;margin:.6rem 0;word-break:break-all;user-select:all}
+.vaqr{width:9.5rem;margin:.2rem auto .6rem}.vaqr svg{width:100%;height:auto;display:block}
+.vastate{font-weight:700;color:var(--ok);text-align:center}
+.vainput{width:100%;font:800 1.15rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;text-transform:uppercase;padding:.8rem;border:2px solid var(--line);border-radius:14px;margin:.4rem 0 .8rem;box-sizing:border-box}.syncbar.error,.syncbar.readonly{color:var(--warn)}
 
 .pay{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:.9rem 0 .6rem}
 .ring{position:relative;flex:none;width:7.2rem;height:7.2rem}
@@ -511,11 +515,11 @@ function whenText(n){return n===0?"Hoy":n===1?"Mañana":"En "+n+" días"}
 function monthlyRate(tea){return Math.pow(1+tea/100,1/12)-1}
 function toast(m){var t=$("#toast");t.innerHTML=mi("asomado","tmi")+"<span>"+esc(m)+"</span>";t.style.display="block";t.classList.remove("in");void t.offsetWidth;t.classList.add("in");clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none"},3500)}
 function saveLocal(){store.set("tc_cards",JSON.stringify({cards:model.cards,active:model.active}));store.set("tc_subs",JSON.stringify(model.subs));store.set("tc_upd",String(model.updatedAt||0));store.del("tc_card")}
-function save(){model.updatedAt=Date.now();saveLocal();queueCloud();if(typeof queuePush==="function")queuePush()}
+function save(){model.updatedAt=Date.now();saveLocal();queueCloud();if(typeof queueVault==="function")queueVault();if(typeof queuePush==="function")queuePush()}
 
 /* ---------- guardado en la cuenta (db de Claude, gratis) ---------- */
 var cloud={ref:null,ready:false,writing:false,dirty:false,timer:null,retried:false};
-var SYNC={local:"Se guarda solo en este celular.",connecting:"Conectando…",saving:"Guardando…",ok:"✔ Guardado en tu cuenta.",error:"Sin internet. Se guarda aquí y se sube después.",readonly:"No puedes guardar en tu cuenta. Pide acceso de «Colaborador»."};
+var SYNC={vault:"✔ Unido a tus otros dispositivos.",local:"Se guarda solo en este celular.",connecting:"Conectando…",saving:"Guardando…",ok:"✔ Guardado en tu cuenta.",error:"Sin internet. Se guarda aquí y se sube después.",readonly:"No puedes guardar en tu cuenta. Pide acceso de «Colaborador»."};
 function setSync(s){cloud.status=s;var el=$("#sync");if(!el)return;el.textContent=SYNC[s]||"";el.className="syncbar "+s}
 function hasData(){return model.cards.length>0||model.subs.length>0}
 function cloudBody(){return JSON.parse(JSON.stringify({v:2,cards:model.cards,active:model.active,subs:model.subs,updatedAt:model.updatedAt||0}))}
@@ -801,7 +805,7 @@ function viewCargar(){
    '<div id="formErr" role="alert"></div>'+
    '<button class="btn" type="submit">Guardar y ver qué pagar</button>'+
    (state.card?'<button class="btn alt" type="button" data-a="borrar">Borrar mis datos</button>':'')+
-   '</form>'+delCardBtn()+backupCard()}
+   '</form>'+delCardBtn()+deviceCard()+backupCard()}
 
 function effDue(c){return (recommended(c)<=0&&c.corte)?cycles(c,1)[0].pay:nextDue(c.dia)}
 function reminders(c){var due=effDue(c),rec=recommended(c),t=today0(),zero=rec<=0;
@@ -960,6 +964,71 @@ function forYouCard(){var g=ageGroup();if(!FORYOU[g])return "";var L=FORYOU[g],i
 /* ---------- avisos al celular (notificaciones) ---------- */
 var PUSH_API="https://tarjeta-clara-avisos.zepdayan.workers.dev";
 var WEB=typeof claude==="undefined"&&window.isSecureContext&&"serviceWorker" in navigator;
+/* ---------- usar en varios dispositivos (código secreto, datos cifrados) ---------- */
+var VA={code:store.get("tc_vault")||"",k:null,timer:null,busy:false,dirty:false,last:0,joining:false,err:""};
+var VA_ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function vaNorm(c){return String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/O/g,"0").replace(/[IL]/g,"1")}
+function vaPretty(c){c=vaNorm(c);return c.replace(/(.{4})(?=.)/g,"$1-")}
+function vaNew(){var b=new Uint8Array(16),s="";crypto.getRandomValues(b);for(var i=0;i<16;i++)s+=VA_ABC[b[i]%31];return s}
+function vaB64(u){var s="";for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function vaUnB64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function vaKeys(code){code=vaNorm(code);if(VA.k&&VA.k.code===code)return Promise.resolve(VA.k);var te=new TextEncoder();
+  return crypto.subtle.importKey("raw",te.encode(code),"PBKDF2",false,["deriveBits"]).then(function(base){
+    return crypto.subtle.deriveBits({name:"PBKDF2",salt:te.encode("tarjeta-clara/caja/v1"),iterations:150000,hash:"SHA-256"},base,384)}).then(function(bits){
+    var u=new Uint8Array(bits),id=Array.prototype.map.call(u.slice(32,48),function(x){return ("0"+x.toString(16)).slice(-2)}).join("");
+    return crypto.subtle.importKey("raw",u.slice(0,32),"AES-GCM",false,["encrypt","decrypt"]).then(function(key){VA.k={code:code,id:id,key:key};return VA.k})})}
+function vaBody(){return {app:"tarjeta-clara",v:1,cards:model.cards,active:model.active,subs:model.subs,updatedAt:model.updatedAt||0}}
+function vaSeal(k,obj){var iv=new Uint8Array(12);crypto.getRandomValues(iv);
+  return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k.key,new TextEncoder().encode(JSON.stringify(obj))).then(function(ct){var c=new Uint8Array(ct),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return vaB64(o)})}
+function vaOpen(k,v){var u=vaUnB64(v);return crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},k.key,u.slice(12)).then(function(p){return JSON.parse(new TextDecoder().decode(p))})}
+function vaGet(code){return vaKeys(code).then(function(k){return fetch(PUSH_API+"/v/"+k.id).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error("red");
+  return r.json().then(function(j){return vaOpen(k,j.v)})})})}
+function vaApply(d){if(!d||d.app!=="tarjeta-clara")return false;if((+d.updatedAt||0)<=(model.updatedAt||0))return false;applyRemote(d);if(typeof queuePush==="function")queuePush();return true}
+function vaPush(){if(!VA.code||VA.busy){VA.dirty=true;return Promise.resolve()}VA.busy=true;VA.dirty=false;
+  return vaKeys(VA.code).then(function(k){return vaSeal(k,vaBody()).then(function(v){
+    return fetch(PUSH_API+"/v",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:k.id,v:v,at:model.updatedAt||0})})}).then(function(r){if(!r.ok)throw new Error("red");return r.json()}).then(function(j){
+    if(j.stale&&j.v)return vaOpen(k,j.v).then(vaApply)})}).then(function(){VA.err="";vaStatus()},function(){VA.err="red";VA.dirty=true;vaStatus()})
+  .then(function(){VA.busy=false;if(VA.dirty){VA.dirty=false;queueVault()}})}
+function queueVault(){if(!VA.code)return;clearTimeout(VA.timer);VA.timer=setTimeout(vaPush,2500)}
+function vaPull(force){if(!VA.code||VA.busy)return;var n=Date.now();if(!force&&n-VA.last<20000)return;VA.last=n;
+  vaGet(VA.code).then(function(d){VA.err="";if(d===null){queueVault()}else if(!vaApply(d)&&(model.updatedAt||0)>(+d.updatedAt||0))queueVault();vaStatus()},function(){VA.err="red";vaStatus()})}
+function vaStatus(){if(!VA.code)return;setSync(VA.err?"error":"vault");var el=$("#vaState");if(el)el.textContent=VA.err?"Sin internet. Se sube cuando vuelva.":"✔ Unido. Se actualiza solo."}
+function vaCreate(){if(VA.busy)return;VA.code=vaNew();store.set("tc_vault",VA.code);if(!model.updatedAt){model.updatedAt=Date.now();saveLocal()}
+  render();vaPush().then(function(){toast("Listo. Usa este código en tu otro dispositivo.")})}
+function vaJoin(code){code=vaNorm(code);if(code.length!==16){toast("El código tiene 16 letras y números.");return}if(VA.joining)return;VA.joining=true;
+  var b=$("#vaGo");if(b){b.disabled=true;b.textContent="Buscando…"}
+  vaGet(code).then(function(d){VA.joining=false;
+    if(!d||d.app!=="tarjeta-clara"){toast("No encontramos ese código. Revísalo.");render();return}
+    if(hasData()&&!confirm("Este dispositivo ya tiene datos. ¿Los cambio por los del código?")){render();return}
+    VA.code=code;store.set("tc_vault",code);VA.err="";state.vaJoin=false;
+    d.updatedAt=Math.max(+d.updatedAt||0,1);model.updatedAt=0;applyRemote(d);if(typeof queuePush==="function")queuePush();
+    go("inicio");vaStatus();toast("¡Unido! Ya tienes aquí tus datos.")},
+  function(){VA.joining=false;toast("No hay internet. Inténtalo de nuevo.");render()})}
+function vaOff(){if(!confirm("¿Desconectar este dispositivo? Tus datos se quedan aquí, pero ya no se actualizan con los otros."))return;
+  VA.code="";VA.k=null;store.del("tc_vault");setSync("local");render();toast("Listo. Este dispositivo ya no está unido.")}
+function vaLink(){return location.origin+location.pathname+"#unir="+vaNorm(VA.code)}
+function vaShare(){var url=vaLink(),txt="Mi código de Tarjeta Clara: "+vaPretty(VA.code);
+  if(navigator.share){navigator.share({title:"Tarjeta Clara",text:txt,url:url}).catch(function(){});return}
+  if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){toast("Copiamos el enlace. Ábrelo en tu otro dispositivo.")},function(){toast(txt)});else toast(txt)}
+function vaQr(){var el=$("#vaQr");if(!el||!VA.code)return;function draw(){try{var q=qrcode(0,"M");q.addData(vaLink());q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){el.innerHTML=""}}
+  if(typeof qrcode==="function"){draw();return}var s=document.createElement("script");s.src="qr.js";s.onload=draw;document.head.appendChild(s)}
+function deviceCard(){if(!WEB)return "";
+  if(VA.code)return '<div class="card vault"><h2>📱💻 Tus dispositivos</h2><p>Abre la app en tu tablet o PC y pon este código:</p>'+
+    '<div class="vacode" aria-label="Tu código">'+esc(vaPretty(VA.code))+'</div><div class="vaqr" id="vaQr" aria-label="Código QR"></div>'+
+    '<p class="vastate" id="vaState">'+(VA.err?"Sin internet. Se sube cuando vuelva.":"✔ Unido. Se actualiza solo.")+'</p>'+
+    '<button class="btn" type="button" data-a="va-share">Enviar enlace</button>'+
+    '<details><summary>Más</summary><p>Guarda el código: con él entras a tus datos. No lo compartas con otras personas. Tus datos viajan cifrados.</p><button class="btn alt" type="button" data-a="va-off">Desconectar este dispositivo</button></details></div>';
+  if(state.vaJoin)return '<div class="card vault"><h2>Ya tengo un código</h2><p>Escríbelo como aparece en tu otro dispositivo.</p>'+
+    '<input id="vaIn" class="vainput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24" value="'+esc(state.vaPre||"")+'">'+
+    '<button class="btn" type="button" id="vaGo" data-a="va-go">Unir este dispositivo</button><button class="btn alt" type="button" data-a="va-cancel" style="margin-top:.6rem">Cancelar</button></div>';
+  return '<div class="card vault"><h2>📱💻 Úsala en otro dispositivo</h2><p>Tu tablet o PC con tus mismos datos.</p>'+
+    '<button class="btn" type="button" data-a="va-new">Crear mi código</button><button class="btn alt" type="button" data-a="va-join" style="margin-top:.6rem">Ya tengo un código</button></div>'}
+if(WEB){
+  if(/^#unir=/.test(location.hash)){state.vaJoin=true;state.vaPre=vaPretty(decodeURIComponent(location.hash.slice(6)));state.tab="cargar";try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+  window.addEventListener("hashchange",function(){if(/^#unir=/.test(location.hash)){state.vaJoin=true;state.vaPre=vaPretty(decodeURIComponent(location.hash.slice(6)));try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}go("cargar")}});
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")vaPull()});
+  window.addEventListener("online",function(){if(VA.code){vaPull(true);if(VA.dirty||VA.err)queueVault()}});
+  if(VA.code)setTimeout(function(){vaStatus();vaPull(true)},300)}
 var push={busy:false,on:store.get("tc_push")==="1",timer:null};
 function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
 function pushMode(){
@@ -1189,7 +1258,7 @@ function render(){
   var v={inicio:viewInicio,cargar:viewCargar,cobros:viewCobros,avisos:viewAvisos,michi:viewMichi,aprender:viewAprender}[state.tab]();
   var hi=state.tab==="inicio"&&hiName()?'<p class="hi">Hola, '+esc(hiName())+' 👋</p>':"";
   $("#main").innerHTML=hi+tipHtml(state.tab)+v+(state.tab==="inicio"?forYouCard()+pushPrompt()+installCard():"");
-  if(ageGroup()==="joven"&&state.tab==="inicio"){var dd=document.querySelector("#main details");if(dd)dd.open=true}countUp();if(state.tab==="michi")bindPet();var mt=document.querySelector('.tabs [data-tab="michi"]');if(mt){var mw=michiMood().p==="alerta";mt.classList.toggle("worry",mw);mt.setAttribute("aria-label",mw?"Michi: tiene un aviso":"Michi")}
+  if(ageGroup()==="joven"&&state.tab==="inicio"){var dd=document.querySelector("#main details");if(dd)dd.open=true}countUp();if(state.tab==="michi")bindPet();if(typeof vaQr==="function"&&VA.code)vaQr();var mt=document.querySelector('.tabs [data-tab="michi"]');if(mt){var mw=michiMood().p==="alerta";mt.classList.toggle("worry",mw);mt.setAttribute("aria-label",mw?"Michi: tiene un aviso":"Michi")}
   document.querySelectorAll(".tabs button").forEach(function(b){if(b.dataset.tab===state.tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   if(state.tab==="inicio"&&state.card){var s=$("#simIn"),rg=$("#simR");if(s){s.addEventListener("input",updateSim);updateSim()}
     if(rg&&s)rg.addEventListener("input",function(){s.value=(+rg.value).toFixed(2);updateSim()})}
@@ -1287,6 +1356,12 @@ document.addEventListener("click",function(e){
   else if(a==="push-hour"){store.set("tc_push_hour",t.dataset.v);render();syncPush(true).then(function(){toast("Listo. Te aviso a esa hora.")}).catch(function(){toast("No se pudo guardar la hora. Revisa tu internet.")})}
   else if(a==="simset"){var si2=$("#simIn");if(si2){si2.value=(+t.dataset.v).toFixed(2);updateSim()}}
   else if(a==="backup"){saveBackup()}
+  else if(a==="va-new"){vaCreate()}
+  else if(a==="va-join"){state.vaJoin=true;state.vaPre="";render();var vi=$("#vaIn");if(vi)vi.focus()}
+  else if(a==="va-cancel"){state.vaJoin=false;render()}
+  else if(a==="va-go"){vaJoin(($("#vaIn")||{}).value)}
+  else if(a==="va-share"){vaShare()}
+  else if(a==="va-off"){vaOff()}
   else if(a==="paid"&&c){c.paid=ymd(nextDue(c.dia));save();render();party();store.set("tc_paidAt",String(Date.now()));michiDilate(2200);toast("¡Bien! Anotamos tu pago de este mes.")}
   else if(a==="unpaid"&&c){delete c.paid;save();render()}
   else if(a==="corte"&&c){var v=parseInt(($("#corteIn")||{}).value,10);if(!(v>=1&&v<=31)){toast("Escribe un día del 1 al 31.");return}c.corte=v;save();render()}

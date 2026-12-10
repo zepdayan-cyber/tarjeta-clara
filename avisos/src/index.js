@@ -1,9 +1,13 @@
 // Tarjeta Clara · Avisos
 // Guarda, por celular, solo el nombre y la fecha de cada aviso, y cada mañana
 // manda una notificación al celular (Web Push). Sin dependencias.
+// También guarda la «caja» para usar la app en varios dispositivos: llega ya
+// cifrada desde el celular (el código nunca sale de ahí), así que aquí no se
+// puede leer.
 
 const MAX_ITEMS = 200;
 const MAX_BODY = 40000;
+const MAX_VAULT = 200000;
 const CONTACT = "https://zepdayan-cyber.github.io/tarjeta-clara/";
 const APP_URL = "https://zepdayan-cyber.github.io/tarjeta-clara/";
 const ALLOWED_ORIGINS = ["https://zepdayan-cyber.github.io"];
@@ -143,9 +147,9 @@ function json(req, data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...cors(req) } });
 }
 
-async function readBody(req) {
+async function readBody(req, max = MAX_BODY) {
   const t = await req.text();
-  if (t.length > MAX_BODY) throw new Error("muy grande");
+  if (t.length > max) throw new Error("muy grande");
   return JSON.parse(t);
 }
 
@@ -157,6 +161,7 @@ async function handle(req, env) {
     return json(req, { key: v.publicKey });
   }
   if (req.method === "GET" && url.pathname === "/") return json(req, { ok: true, app: "Tarjeta Clara avisos" });
+  if (url.pathname === "/v" || url.pathname.startsWith("/v/")) return vault(req, env, url);
   if (req.method !== "POST") return json(req, { error: "no encontrado" }, 404);
 
   let b;
@@ -184,6 +189,31 @@ async function handle(req, env) {
     return json(req, { ok: st >= 200 && st < 300, status: st });
   }
   return json(req, { error: "no encontrado" }, 404);
+}
+
+/* ---------- caja cifrada para varios dispositivos ---------- */
+const vaultOk = (id) => typeof id === "string" && /^[a-f0-9]{32}$/.test(id);
+const cipherOk = (v) => typeof v === "string" && v.length > 20 && v.length < MAX_VAULT && /^[A-Za-z0-9_-]+$/.test(v);
+async function vault(req, env, url) {
+  if (req.method === "GET") {
+    const id = url.pathname.slice(3);
+    if (!vaultOk(id)) return json(req, { error: "id inválido" }, 400);
+    const rec = await env.AVISOS.get("v:" + id, "json");
+    if (!rec) return json(req, { error: "no existe" }, 404);
+    return json(req, { v: rec.v, at: rec.at });
+  }
+  if (req.method !== "POST") return json(req, { error: "no encontrado" }, 404);
+  let b;
+  try { b = await readBody(req, MAX_VAULT + 200); } catch (e) { return json(req, { error: "datos inválidos" }, 400); }
+  if (!b || !vaultOk(b.id)) return json(req, { error: "id inválido" }, 400);
+  const k = "v:" + b.id;
+  if (url.pathname === "/v/off") { await env.AVISOS.delete(k); return json(req, { ok: true }); }
+  if (url.pathname !== "/v") return json(req, { error: "no encontrado" }, 404);
+  if (!cipherOk(b.v) || !Number.isFinite(b.at)) return json(req, { error: "datos inválidos" }, 400);
+  const old = await env.AVISOS.get(k, "json");
+  if (old && old.at > b.at) return json(req, { stale: true, v: old.v, at: old.at });
+  await env.AVISOS.put(k, JSON.stringify({ v: b.v, at: b.at, t: Date.now() }));
+  return json(req, { ok: true });
 }
 
 /* ---------- cada hora: manda a quien eligió esta hora ---------- */
