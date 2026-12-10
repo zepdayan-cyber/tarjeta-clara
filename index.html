@@ -507,7 +507,7 @@ body.dark .card,body.dark .card.hero,body.dark .btn.alt,body.dark .btn.danger,bo
 body.dark .cgrid .day:not(.due):not(.recom):not(.aviso):not(.sub):not(.corte):not(.today):not(.empty){background:var(--card);color:var(--ink)}
 body.dark .petroom{background:linear-gradient(#2B2740 0 70%,#1C1A28 70%)}
 body.dark .michi [fill="#13132e"]:not(.pup){fill:#F6F3EC}body.dark .michi [stroke="#13132e"]{stroke:#F6F3EC}body.dark .michi .eyes [fill="#ffffff"]{fill:#E9B43A}body.dark .michi .pup{fill:#13132e}body.dark .michi .yeye [stroke="#ffffff"]{stroke:#13132e}body.dark #welcome .wtail>path,body.dark #welcome .wtail .ttip path{stroke:#F6F3EC}body.dark svg[viewBox="0 0 120 100"] [fill="#1F1B2E"]:not([r="2.3"]){fill:#F6F3EC}body.dark svg[viewBox="0 0 120 100"] [stroke="#1F1B2E"]{stroke:#F6F3EC}body.dark svg[viewBox="0 0 120 100"] circle[fill="#fff"]{fill:#E9B43A}
-body.dark #welcome .wnext,body.dark #welcome .wages button[aria-pressed=true]{color:#C9BBFF}body.dark .btn:not(.alt):not(.danger){color:#fff}.pethd{margin-top:1.6rem}body.dark .mood.dormido{background:var(--soft);color:var(--ink)}body.dark .mood.alerta{background:var(--warn-bg);color:#FFD27A}body.dark .tip{background:var(--soft);border-color:#4D4380}
+body.dark #welcome .wnext,body.dark #welcome .wages button[aria-pressed=true]{color:#C9BBFF}body.dark .btn:not(.alt):not(.danger){color:#fff}.pethd{margin-top:1.6rem}.moodbox{display:flex;align-items:center;justify-content:center;min-height:4.3em;margin-top:.2rem}.moodbox .mood{margin:0}.petroom,body.dark .petroom{background:var(--card)}.petbtn::before{content:"";position:absolute;left:6%;right:6%;bottom:-.5rem;height:1.1rem;border-radius:50%;background:rgba(31,27,46,.08)}body.dark .petbtn::before{background:rgba(255,255,255,.07)}.mood,.mood.alerta,.mood.feliz,.mood.dormido,.factcard .bubble,body.dark .mood.alerta,body.dark .mood.dormido{color:var(--ink)!important}body.dark .mood.dormido{background:var(--soft);color:var(--ink)}body.dark .mood.alerta{background:var(--warn-bg);color:#FFD27A}body.dark .tip{background:var(--soft);border-color:#4D4380}
 body.dark .bubble,body.dark .rec,body.dark .note{color:var(--ink)}
 </style>
 </head>
@@ -727,7 +727,7 @@ function viewMichi(){var lv=loveToday(),seen=pet.seen.slice().sort(function(a,b)
   var h=T('<h2 class="pethd">Cuida a Michi</h2><p class="muted">Acarícialo y te cuenta un dato.</p>')+
    T('<div class="card petroom"><button type="button" class="petbtn" id="petbtn" data-a="pet" aria-label="Acariciar a Michi">')+petPose(michiMood().p)+'</button><div class="hearts" id="hearts" aria-hidden="true"></div>'+
    T('<div class="love"><span>Cariño de hoy</span><span class="lbar" role="img" aria-label="Cariño de hoy: ')+lv+T(' por ciento"><i id="lbar" style="width:')+lv+'%"></i></span></div>'+
-   '<span class="mood '+michiMood().p+'" id="petmood">'+esc(michiMood().t)+'</span></div>'+
+   '<div class="moodbox"><span class="mood '+michiMood().p+'" id="petmood">'+esc(michiMood().t)+'</span></div></div>'+
    '<div class="card factcard" id="fact" aria-live="polite">'+factHtml()+'</div>'+
    T('<p class="hint" id="petcount">Datos extra: <b>')+seen.length+T(' de ')+FACTS.length+'</b></p>';
   if(seen.length)h+=T('<details><summary>Ver lo que ya aprendí</summary><div class="body"><ol class="learned">')+seen.map(function(i){return '<li>'+esc(FACTS[i])+'</li>'}).join("")+'</ol></div></details>';
