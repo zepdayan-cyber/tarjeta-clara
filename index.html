@@ -394,10 +394,12 @@ h1,h2,.pk,.vcard b,.subrow .tx b,.subrow .tx small,.rem b,.amt b,.factx{overflow
 #welcome{position:fixed;inset:0;z-index:19;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #welcome .wwrap{position:relative;max-width:30rem;margin:0 auto;padding:calc(1.2rem + env(safe-area-inset-top,0px)) 1.25rem calc(3rem + env(safe-area-inset-bottom,0px))}
 #welcome svg.wtail{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
-#welcome .wtail path{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+#welcome .wtail .ttip path:first-child{fill:#1F1B2E;stroke:none}
+#welcome .wtail .ttip path+path{stroke:#3A3350}
+#welcome .wtail>path{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
 #welcome .wsec{position:relative;z-index:1;min-height:72vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 #welcome .wsec:first-child{min-height:88vh;justify-content:flex-start;padding-top:2vh}
-#welcome .whead{width:10rem}
+#welcome .whead{width:13rem}
 #welcome .whead svg{width:100%;height:auto}
 #welcome h1{font-size:2rem;margin:.6rem 0 .2rem}
 #welcome .wsub{color:var(--muted);margin:0 0 1rem;font-size:1.15rem}
@@ -857,11 +859,11 @@ function downloadIcs(){
 var profile=(function(){try{var p=JSON.parse(store.get("tc_profile")||"null");return p&&typeof p==="object"?p:null}catch(e){return null}})();
 function ageGroup(){return profile&&profile.age||""}
 function hiName(){return profile&&profile.name?profile.name:""}
-var HEAD='<svg viewBox="0 0 120 70" aria-hidden="true"><g fill="#1F1B2E" stroke="#1F1B2E" stroke-width="5" stroke-linejoin="round"><path d="M40 30 L42 6 L57 20 Z"/><path d="M80 30 L78 6 L63 20 Z"/><ellipse cx="60" cy="38" rx="27" ry="23"/></g><g class="eyes"><circle cx="50" cy="37" r="6.5" fill="#fff"/><circle cx="70" cy="37" r="6.5" fill="#fff"/><circle cx="51" cy="38" r="2.8" fill="#1F1B2E"/><circle cx="71" cy="38" r="2.8" fill="#1F1B2E"/></g><path d="M52 50 Q60 55 68 50" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>';
+var HEAD='<svg viewBox="0 0 160 100" aria-hidden="true"><g fill="#1F1B2E" stroke="#1F1B2E" stroke-width="6" stroke-linejoin="round"><path d="M27 40 L28 18 L43 30 Z"/><path d="M61 40 L60 18 L45 30 Z"/><rect x="24" y="44" width="122" height="40" rx="20"/><ellipse cx="44" cy="50" rx="24" ry="20"/><ellipse cx="22" cy="82" rx="12" ry="5"/><ellipse cx="62" cy="83" rx="11" ry="5"/></g><g class="eyes"><circle cx="35" cy="49" r="5.5" fill="#fff"/><circle cx="53" cy="49" r="5.5" fill="#fff"/><circle cx="36" cy="50" r="2.4" fill="#1F1B2E"/><circle cx="54" cy="50" r="2.4" fill="#1F1B2E"/></g><path d="M38 62 Q44 66 50 62" fill="none" stroke="#6C47FF" stroke-width="3.5" stroke-linecap="round"/><rect x="41" y="64" width="7" height="6" rx="1.5" fill="#FFC83D"/></svg>';
 var AGES=[["joven","Menos de 30"],["adulto","De 30 a 59"],["mayor","60 o más"]];
 function openWelcome(){if($("#welcome"))return;var p=profile||{};
   var w=document.createElement("div");w.id="welcome";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label","Bienvenida");
-  w.innerHTML='<div class="wwrap"><svg class="wtail" aria-hidden="true"><path d=""/></svg>'+
+  w.innerHTML='<div class="wwrap"><svg class="wtail" aria-hidden="true"><path d=""/><g class="ttip"><path d="M-14 -6.5 C-4 -7 4 -14 15 -13 C27 -12 31 -1 26 7 C21 14 9 12 2 9 C-4 7 -9 6.5 -14 6.5 Z"/><path d="M16 -8 Q22 -6 23 0" fill="none" stroke="#3A3350" stroke-width="2.5" stroke-linecap="round"/></g></svg>'+
     '<section class="wsec"><div class="whead">'+HEAD+'</div><h1>¡Hola! Soy Michi</h1><p class="wsub">Te ayudo con tu tarjeta y tus pagos.</p><span class="wdown" aria-hidden="true">↓</span><button type="button" class="wnext" data-w="go1">Empezar</button></section>'+
     '<section class="wsec" id="w1"><div class="wbox"><h2><label for="wname">¿Cómo te llamas?</label></h2><input id="wname" type="text" autocomplete="given-name" maxlength="30" placeholder="Tu nombre" value="'+esc(p.name||"")+'"></div><button type="button" class="wnext" data-w="go2">Siguiente ↓</button></section>'+
     '<section class="wsec" id="w2"><div class="wbox"><h2 id="wageh">¿Cuántos años tienes?</h2><div class="wages" role="group" aria-labelledby="wageh">'+
@@ -883,14 +885,16 @@ function openWelcome(){if($("#welcome"))return;var p=profile||{};
       profile={name:n,age:sel,at:Date.now()};store.set("tc_profile",JSON.stringify(profile));
       if(first&&sel==="mayor"&&store.get("tc_size")===null){si=1;store.set("tc_size",si);applyScale()}
       closeWelcome()}});
-  var tail=w.querySelector(".wtail"),path=tail.querySelector("path"),samples=[],len=0;
+  var tail=w.querySelector(".wtail"),path=tail.querySelector("path"),tip=tail.querySelector(".ttip"),samples=[],len=0;
+  function tipAt(L){L=Math.max(2,Math.min(len,L));var a=path.getPointAtLength(L),b=path.getPointAtLength(L-2),ang=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI;
+    tip.setAttribute("transform","translate("+a.x.toFixed(1)+" "+a.y.toFixed(1)+") rotate("+ang.toFixed(1)+")");tip.style.opacity=L>8?1:0}
   function build(){var wrap=w.querySelector(".wwrap"),W=wrap.clientWidth,H=wrap.scrollHeight,r0=wrap.getBoundingClientRect();
     tail.setAttribute("width",W);tail.setAttribute("height",H);tail.setAttribute("viewBox","0 0 "+W+" "+H);
     function box(el){var r=el.getBoundingClientRect();return {t:r.top-r0.top,b:r.bottom-r0.top,l:r.left-r0.left,r:r.right-r0.left}}
     var secs=[].slice.call(w.querySelectorAll(".wsec")),m=Math.max(13,(W-336)/2-14);
     function cbox(sec){var ks=[].slice.call(sec.children).filter(function(c){return c.offsetHeight}),a=box(ks[0]),z=box(ks[ks.length-1]);return {t:a.t,b:z.b}}
-    var head=box(w.querySelector(".whead")),side=W-m,y=head.t+head.b*0+ (head.b-head.t)*.75,x=head.r-22;
-    var d="M"+x+" "+y+" C"+(x+30)+" "+(y+4)+" "+side+" "+(y+10)+" "+side+" "+(y+60);y+=60;
+    var head=box(w.querySelector(".whead")),side=W-m,hw=head.r-head.l,hh=head.b-head.t,x=head.l+hw*142/160,y=head.t+hh*70/100;
+    var d="M"+x+" "+y+" C"+(x+24)+" "+(y-2)+" "+side+" "+(y-8)+" "+side+" "+(y+50);y+=50;
     for(var k=0;k<secs.length;k++){var cb=cbox(secs[k]);
       if(k<secs.length-1){var nb=cbox(secs[k+1]),cy=(cb.b+nb.t)/2,other=side===m?W-m:m,h=Math.min(70,(nb.t-cb.b)/2-10);
         d+=" L"+side+" "+(cy-h)+" C"+side+" "+cy+" "+other+" "+(cy)+" "+other+" "+(cy+h);side=other;y=cy+h}
@@ -898,11 +902,11 @@ function openWelcome(){if($("#welcome"))return;var p=profile||{};
     path.setAttribute("d",d);len=path.getTotalLength();samples=[];
     for(var L=0;L<=len;L+=12){samples.push([L,path.getPointAtLength(L).y])}
     path.style.strokeDasharray=len+" "+len;draw()}
-  function draw(){if(!len)return;if(calm()){path.style.strokeDashoffset=0;return}
-    if(w.scrollTop+w.clientHeight>=w.scrollHeight-6){path.style.strokeDashoffset=0;return}
+  function draw(){if(!len)return;if(calm()){path.style.strokeDashoffset=0;tipAt(len);return}
+    if(w.scrollTop+w.clientHeight>=w.scrollHeight-6){path.style.strokeDashoffset=0;tipAt(len);return}
     var target=w.scrollTop+w.clientHeight*.62,best=0;
     for(var i=0;i<samples.length;i++){if(samples[i][1]<=target)best=samples[i][0];else if(samples[i][1]>target+200)break}
-    path.style.strokeDashoffset=Math.max(0,len-best)}
+    path.style.strokeDashoffset=Math.max(0,len-best);tipAt(best)}
   w.addEventListener("scroll",draw,{passive:true});
   window.addEventListener("resize",build);
   w._unbind=function(){window.removeEventListener("resize",build)};
