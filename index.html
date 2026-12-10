@@ -787,9 +787,7 @@ function heroZero(c){
    (c.example?'':T('<button class="btn alt" data-tab="cargar" style="margin-top:.6rem">Subir otra foto o cambiar mis datos</button>'))+'</div>'}
 function viewInicioCard(){
   var c=state.card;
-  if(!c)return '<div class="hello">'+mi("sentado","welcome")+T('<h1>¡Hola! Soy Michi</h1>')+
-   T('<p>Te digo <b>cuánto pagar</b> y <b>hasta cuándo</b>.</p></div>')+
-   T('<div class="card hero"><h2>Agrega tu tarjeta</h2><p>Ten a la mano tu estado de cuenta.</p>')+
+  if(!c)return T('<div class="card hero"><h2>Agrega tu tarjeta</h2><p>Ten a la mano tu estado de cuenta.</p>')+
    T('<button class="btn" data-tab="cargar">Agregar mi tarjeta</button>')+
    T('<button class="btn alt" data-a="sadd">Anotar una suscripción</button></div>')+
    T('<p class="foot">Información general para Perú. No reemplaza a tu banco.</p>');
@@ -859,8 +857,8 @@ function inicioCobros(){
     list.forEach(function(u){h+=subRow(u.s,u.d,T('data-tab="cobros"'))})}
   return h+T('<button class="btn alt" data-tab="cobros">Ver todos mis cobros</button><button class="btn alt" data-a="sadd" style="margin-top:.6rem">＋ Agregar cobro</button></div>')}
 function viewInicio(){var learn=T('<button class="btn alt" data-tab="aprender">Aprende lo básico</button>');
-  if(!state.card&&model.subs.length)return inicioCobros()+learn+viewMichi();
-  var h=viewInicioCard(),i=h.lastIndexOf('<p class="foot">'),extra=(state.card&&model.subs.length?inicioCobros():"")+learn+viewMichi();
+  if(!state.card&&model.subs.length)return inicioCobros()+viewMichi()+learn;
+  var h=viewInicioCard(),i=h.lastIndexOf('<p class="foot">'),extra=(state.card&&model.subs.length?inicioCobros():"")+viewMichi()+learn;
   h=i>-1?h.slice(0,i)+extra+h.slice(i):h+extra;
   return pickerHtml()+h}
 
