@@ -94,13 +94,17 @@ export async function sendPush(env, sub, message) {
 }
 
 /* ---------- fechas ---------- */
-export function todayIn(tz, now = new Date()) {
-  try {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: tz || "America/Lima", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-  } catch (e) {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-  }
+function fmtIn(tz, now, opts) {
+  try { return new Intl.DateTimeFormat("en-CA", { timeZone: tz || "America/Lima", ...opts }).format(now); }
+  catch (e) { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", ...opts }).format(now); }
 }
+export function todayIn(tz, now = new Date()) {
+  return fmtIn(tz, now, { year: "numeric", month: "2-digit", day: "2-digit" });
+}
+export function hourIn(tz, now = new Date()) {
+  return parseInt(fmtIn(tz, now, { hour: "2-digit", hourCycle: "h23" }), 10) % 24;
+}
+const HOURS = [8, 13, 20];
 
 /* ---------- validación ---------- */
 function cleanSub(s) {
@@ -163,7 +167,8 @@ async function handle(req, env) {
   if (url.pathname === "/sync") {
     const sub = cleanSub(b.sub);
     if (!sub) return json(req, { error: "suscripción inválida" }, 400);
-    const rec = { sub, tz: typeof b.tz === "string" ? b.tz.slice(0, 60) : "America/Lima", items: cleanItems(b.items), at: Date.now() };
+    const hour = HOURS.includes(b.hour) ? b.hour : 8;
+    const rec = { sub, tz: typeof b.tz === "string" ? b.tz.slice(0, 60) : "America/Lima", hour, items: cleanItems(b.items), at: Date.now() };
     await env.AVISOS.put(k, JSON.stringify(rec));
     return json(req, { ok: true, count: rec.items.length });
   }
@@ -181,7 +186,7 @@ async function handle(req, env) {
   return json(req, { error: "no encontrado" }, 404);
 }
 
-/* ---------- cada mañana ---------- */
+/* ---------- cada hora: manda a quien eligió esta hora ---------- */
 export async function runDaily(env, now = new Date()) {
   let cursor, sent = 0;
   do {
@@ -189,6 +194,7 @@ export async function runDaily(env, now = new Date()) {
     for (const key of page.keys) {
       const rec = await env.AVISOS.get(key.name, "json");
       if (!rec || !rec.sub) continue;
+      if (hourIn(rec.tz, now) !== (rec.hour || 8)) continue;
       const today = todayIn(rec.tz, now);
       const due = rec.items.filter((i) => i.date === today);
       const keep = rec.items.filter((i) => i.date > today);

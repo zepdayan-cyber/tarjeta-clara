@@ -802,21 +802,21 @@ function icsEsc(t){return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").re
 function pad(n){return (n<10?"0":"")+n}
 function icsDate(d,h,mi){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(h)+pad(mi)+"00"}
 function isoDay(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
-function buildIcs(){var now=new Date(),n=0,t0=today0(),multi=model.cards.length>1,P=[];
+function buildIcs(){var now=new Date(),n=0,t0=today0(),multi=model.cards.length>1;
   var stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+"T"+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+"Z";
   var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tarjeta Clara//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
-  function ev(uid,d,title,desc,ptitle,pbody){n++;P.push({date:isoDay(d),title:ptitle||title,body:pbody||""});L.push("BEGIN:VEVENT","UID:"+uid+"@tarjetaclara","DTSTAMP:"+stamp,"DTSTART:"+icsDate(d,9,0),"DTEND:"+icsDate(d,9,30),
+  function ev(uid,d,title,desc){n++;L.push("BEGIN:VEVENT","UID:"+uid+"@tarjetaclara","DTSTAMP:"+stamp,"DTSTART:"+icsDate(d,9,0),"DTEND:"+icsDate(d,9,30),
     "SUMMARY:"+icsEsc(title),"DESCRIPTION:"+icsEsc(desc),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(title),"TRIGGER:PT0S","END:VALARM","END:VEVENT")}
   model.cards.forEach(function(k){if(!k.data)return;
     reminders(k.data).filter(function(r){return !r.past}).forEach(function(r,i){
       var nm=multi?" ("+k.name+")":"";
       var title=r.k===0?"Último día para pagar tu tarjeta"+nm:r.k===3?"Día recomendado para pagar tu tarjeta"+nm:"Aviso de pago"+nm+" · "+r.lbl;
-      ev("tc-"+k.id+"-"+icsDate(r.d,9,0)+"-"+i,r.d,title,(multi?k.name+": ":"")+r.msg+" Información general: confirma los montos exactos en tu banco.",title,"Abre Tarjeta Clara para ver cuánto pagar.")})});
+      ev("tc-"+k.id+"-"+icsDate(r.d,9,0)+"-"+i,r.d,title,(multi?k.name+": ":"")+r.msg+" Información general: confirma los montos exactos en tu banco.")})});
   model.subs.forEach(function(x){subOcc(x,12).forEach(function(d,i){
     var a=new Date(d.getFullYear(),d.getMonth(),d.getDate()-x.lead);if(a<t0)return;
     var title=(x.lead===1?"Mañana te cobran ":"En "+x.lead+" días te cobran ")+x.name+" ("+amtText(x)+")";
-    ev("tc-s-"+x.id+"-"+icsDate(d,0,0),a,title,"Se cobra "+amtText(x)+" el "+longDate(d)+" en tu tarjeta "+cardName(x.cardId)+". Revisa que tengas saldo o línea disponible.",(x.lead===1?"Mañana te cobran ":"En "+x.lead+" días te cobran ")+x.name,"Revisa que tengas saldo o línea en tu tarjeta.")})});
-  L.push("END:VCALENDAR");return {text:L.join("\r\n"),count:n,push:P}}
+    ev("tc-s-"+x.id+"-"+icsDate(d,0,0),a,title,"Se cobra "+amtText(x)+" el "+longDate(d)+" en tu tarjeta "+cardName(x.cardId)+". Revisa que tengas saldo o línea disponible.")})});
+  L.push("END:VCALENDAR");return {text:L.join("\r\n"),count:n}}
 function downloadIcs(){
   var r=buildIcs();
   if(!r.count){toast("Ya pasaron todas las fechas. Carga tu nuevo estado de cuenta o agrega cobros.");return}
@@ -837,10 +837,26 @@ function api(path,body){return fetch(PUSH_API+path,body?{method:"POST",headers:{
 function getSub(force){return navigator.serviceWorker.ready.then(function(reg){
   return reg.pushManager.getSubscription().then(function(s){if(s&&!force)return s;
     return api("/key").then(function(k){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(k.key)})})})})}
-function pushItems(){var t=isoDay(today0());return (buildIcs().push||[]).filter(function(i){return i.date>=t}).slice(0,200)}
+function pushItems(){var t0=today0(),P=[],multi=model.cards.length>1;
+  function add(d,title,body){if(d>=t0)P.push({date:isoDay(d),title:title,body:body})}
+  model.cards.forEach(function(k){if(!k.data)return;var c=k.data,nm=multi?" ("+k.name+")":"",rec=recommended(c),zero=rec<=0;
+    var paid=!zero&&c.paid===ymd(nextDue(c.dia));
+    if(!paid&&!(zero&&!c.corte))reminders(c).forEach(function(r){if(r.past)return;
+      var title=zero?(r.k===0?"Hoy es tu fecha de pago":"En "+r.k+(r.k===1?" día":" días")+" es tu fecha de pago"):
+        r.k===0?"Hoy es el último día para pagar tu tarjeta":r.k===1?"Mañana vence tu tarjeta":r.k===3?"Hoy es buen día para pagar tu tarjeta":"En "+r.k+" días vence tu tarjeta";
+      add(r.d,title+nm,zero?"Abre tu app del banco y mira cuánto toca pagar.":"Abre Tarjeta Clara para ver cuánto pagar.")});
+    for(var i=0;i<12;i++){var d=c.corte?mkDate(t0.getFullYear(),t0.getMonth()+i,c.corte):mkDate(t0.getFullYear(),t0.getMonth()+i,c.dia);
+      d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(c.corte?3:7));
+      add(d,"¿Ya te llegó tu estado de cuenta"+nm+"?","Cárgalo en Tarjeta Clara para seguir recibiendo avisos.")}});
+  model.subs.forEach(function(x){var cn=x.cardId&&cardById(x.cardId)?" en tu tarjeta "+cardName(x.cardId):"";
+    subOcc(x,12).forEach(function(d){
+      add(new Date(d.getFullYear(),d.getMonth(),d.getDate()-x.lead),(x.lead===1?"Mañana te cobran ":"En "+x.lead+" días te cobran ")+x.name,"Revisa que tengas saldo o línea"+(cn||" en tu tarjeta")+".");
+      add(d,"Hoy te cobran "+x.name,"Se cobra hoy"+cn+".")})});
+  P.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});return P.slice(0,200)}
+function pushHour(){var h=parseInt(store.get("tc_push_hour")||"8",10);return h===13||h===20?h:8}
 function syncPush(force){if(pushMode()!=="on")return Promise.resolve();
   return getSub(false).then(function(s){
-    var items=pushItems(),body={id:pushId(),sub:s.toJSON(),tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Lima"),items:items};
+    var items=pushItems(),body={id:pushId(),sub:s.toJSON(),tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Lima"),hour:pushHour(),items:items};
     var h=isoDay(today0())+JSON.stringify(body);if(!force&&store.get("tc_push_h")===h)return;
     return api("/sync",body).then(function(){store.set("tc_push_h",h)})})}
 function queuePush(){if(pushMode()!=="on")return;clearTimeout(push.timer);push.timer=setTimeout(function(){syncPush().catch(function(){})},1500)}
@@ -859,7 +875,8 @@ function testPush(){if(push.busy)return;push.busy=true;render();
   .catch(function(){push.busy=false;render();toast("No llegó el aviso de prueba. Apaga y vuelve a activar los avisos.")})}
 function pushCard(){var m=pushMode();if(m==="none")return "";
   var h='<div class="card"><h2>Avisos en mi celular</h2>';
-  if(m==="on")h+='<p><b>✔ Avisos activados en este celular.</b> Te llegan a las 8 de la mañana el día que toca, aunque la app esté cerrada.</p>'+
+  if(m==="on")h+='<p><b>✔ Avisos activados en este celular.</b> Te llegan aunque la app esté cerrada.</p><p class="hint">¿A qué hora te aviso?</p>'+
+    seg("push-hour",[[8,"Mañana<br>8 a. m."],[13,"Mediodía<br>1 p. m."],[20,"Noche<br>8 p. m."]],pushHour())+
     '<button class="btn alt" data-a="push-test"'+(push.busy?' disabled':'')+'>'+(push.busy?'Enviando…':'Mandarme un aviso de prueba')+'</button>'+
     '<button class="btn alt small" data-a="push-off">Apagar avisos</button>';
   else if(m==="off")h+='<p>Te llega un aviso el día que toca pagar, aunque la app esté cerrada.</p>'+
@@ -870,6 +887,9 @@ function pushCard(){var m=pushMode();if(m==="none")return "";
   else h+='<p>Este navegador no permite avisos. Abre la app en Chrome (Android) o en Safari (iPhone).</p>';
   return h+'</div>'}
 if(WEB){navigator.serviceWorker.register("sw.js").catch(function(){});
+  navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.tab==="avisos")go("avisos")});
+  if(location.hash==="#avisos"){state.tab="avisos";try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+  window.addEventListener("hashchange",function(){if(location.hash==="#avisos"){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}go("avisos")}});
   if(push.on)setTimeout(function(){syncPush().catch(function(){})},2500)}
 function viewAvisos(){var c=state.card,subs=model.subs,t0=today0();
   if(!c&&!subs.length)return pickerHtml()+'<h1>Tu calendario</h1><div class="card">'+mi("echado","empty")+'<p>Carga tu estado de cuenta o anota tus cobros, y los ves aquí en un calendario.</p><button class="btn" data-tab="cargar">Cargar mi estado de cuenta</button><button class="btn alt" data-tab="cobros">Agregar un cobro</button></div>';
@@ -1019,6 +1039,8 @@ var deferredPrompt=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredPrompt=e;if(state.tab==="inicio")render()});
 window.addEventListener("appinstalled",function(){deferredPrompt=null;render()});
 function isStandalone(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
+function pushPrompt(){if(pushMode()!=="off"||(!model.cards.some(function(k){return k.data})&&!model.subs.length))return "";
+  return '<div class="card"><h2>¿Te aviso antes de pagar?</h2><p>Te llega un aviso al celular, aunque la app esté cerrada.</p><button class="btn" data-a="push-on"'+(push.busy?' disabled':'')+'>'+(push.busy?'Activando…':'Activar avisos')+'</button></div>'}
 function installCard(){if(!WEB)return "";
   if(isStandalone())return "";
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -1029,7 +1051,7 @@ function installCard(){if(!WEB)return "";
 /* ---------- render ---------- */
 function render(){
   var v={inicio:viewInicio,cargar:viewCargar,cobros:viewCobros,avisos:viewAvisos,michi:viewMichi,aprender:viewAprender}[state.tab]();
-  $("#main").innerHTML=v+(state.tab==="inicio"?installCard():"");countUp();if(state.tab==="michi")bindPet();var mt=document.querySelector('.tabs [data-tab="michi"]');if(mt){var mw=michiMood().p==="alerta";mt.classList.toggle("worry",mw);mt.setAttribute("aria-label",mw?"Michi: tiene un aviso":"Michi")}
+  $("#main").innerHTML=v+(state.tab==="inicio"?pushPrompt()+installCard():"");countUp();if(state.tab==="michi")bindPet();var mt=document.querySelector('.tabs [data-tab="michi"]');if(mt){var mw=michiMood().p==="alerta";mt.classList.toggle("worry",mw);mt.setAttribute("aria-label",mw?"Michi: tiene un aviso":"Michi")}
   document.querySelectorAll(".tabs button").forEach(function(b){if(b.dataset.tab===state.tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   if(state.tab==="inicio"&&state.card){var s=$("#simIn"),rg=$("#simR");if(s){s.addEventListener("input",updateSim);updateSim()}
     if(rg&&s)rg.addEventListener("input",function(){s.value=(+rg.value).toFixed(2);updateSim()})}
@@ -1122,6 +1144,7 @@ document.addEventListener("click",function(e){
   else if(a==="push-on"){enablePush()}
   else if(a==="push-off"){disablePush()}
   else if(a==="push-test"){testPush()}
+  else if(a==="push-hour"){store.set("tc_push_hour",t.dataset.v);render();syncPush(true).then(function(){toast("Listo. Te aviso a esa hora.")}).catch(function(){toast("No se pudo guardar la hora. Revisa tu internet.")})}
   else if(a==="simset"){var si2=$("#simIn");if(si2){si2.value=(+t.dataset.v).toFixed(2);updateSim()}}
   else if(a==="backup"){saveBackup()}
   else if(a==="paid"&&c){c.paid=ymd(nextDue(c.dia));save();render();party();toast("¡Bien! Anotamos tu pago de este mes.")}

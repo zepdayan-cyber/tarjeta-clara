@@ -3,7 +3,7 @@
 Un Worker gratis de Cloudflare que:
 
 - guarda, por celular, solo el nombre y la fecha de cada aviso (nada de montos ni datos de la tarjeta);
-- cada día a las 8:00 a. m. de Lima manda la notificación al celular (Web Push);
+- cada hora revisa y manda la notificación a quien eligió esa hora (8 a. m., 1 p. m. u 8 p. m.), con Web Push;
 - crea solo sus llaves la primera vez.
 
 Se publica solo con GitHub Actions (`.github/workflows/avisos.yml`) cuando cambia esta carpeta.

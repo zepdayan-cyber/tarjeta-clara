@@ -3,9 +3,9 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
 
-# Cada día a las 8:00 a. m. de Lima (13:00 UTC)
+# Cada hora; cada celular recibe sus avisos a la hora que eligió (8, 13 o 20 h)
 [triggers]
-crons = ["0 13 * * *"]
+crons = ["0 * * * *"]
 
 # Cloudflare crea este espacio solo la primera vez que se publica
 [[kv_namespaces]]
