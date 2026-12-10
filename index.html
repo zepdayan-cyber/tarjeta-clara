@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tarjeta Clara</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6C47FF">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tarjeta Clara">
 <meta name="claude:search" content="App sencilla en español para entender la tarjeta de crédito en Perú y recordar cobros de suscripciones. Muestra cuánto pagar y hasta cuándo, un calendario de pagos, avisos para el celular y un glosario básico. Diseño alegre y redondeado con letra grande. Los datos se guardan en la cuenta de cada persona.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -462,7 +468,7 @@ function whenText(n){return n===0?"Hoy":n===1?"Mañana":"En "+n+" días"}
 function monthlyRate(tea){return Math.pow(1+tea/100,1/12)-1}
 function toast(m){var t=$("#toast");t.innerHTML=mi("asomado","tmi")+"<span>"+esc(m)+"</span>";t.style.display="block";t.classList.remove("in");void t.offsetWidth;t.classList.add("in");clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none"},3500)}
 function saveLocal(){store.set("tc_cards",JSON.stringify({cards:model.cards,active:model.active}));store.set("tc_subs",JSON.stringify(model.subs));store.set("tc_upd",String(model.updatedAt||0));store.del("tc_card")}
-function save(){model.updatedAt=Date.now();saveLocal();queueCloud()}
+function save(){model.updatedAt=Date.now();saveLocal();queueCloud();if(typeof queuePush==="function")queuePush()}
 
 /* ---------- guardado en la cuenta (db de Claude, gratis) ---------- */
 var cloud={ref:null,ready:false,writing:false,dirty:false,timer:null,retried:false};
@@ -795,25 +801,76 @@ function monthGrid(y,m,marks){
 function icsEsc(t){return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n")}
 function pad(n){return (n<10?"0":"")+n}
 function icsDate(d,h,mi){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(h)+pad(mi)+"00"}
-function buildIcs(){var now=new Date(),n=0,t0=today0(),multi=model.cards.length>1;
+function isoDay(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function buildIcs(){var now=new Date(),n=0,t0=today0(),multi=model.cards.length>1,P=[];
   var stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+"T"+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+"Z";
   var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tarjeta Clara//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
-  function ev(uid,d,title,desc){n++;L.push("BEGIN:VEVENT","UID:"+uid+"@tarjetaclara","DTSTAMP:"+stamp,"DTSTART:"+icsDate(d,9,0),"DTEND:"+icsDate(d,9,30),
+  function ev(uid,d,title,desc,ptitle,pbody){n++;P.push({date:isoDay(d),title:ptitle||title,body:pbody||""});L.push("BEGIN:VEVENT","UID:"+uid+"@tarjetaclara","DTSTAMP:"+stamp,"DTSTART:"+icsDate(d,9,0),"DTEND:"+icsDate(d,9,30),
     "SUMMARY:"+icsEsc(title),"DESCRIPTION:"+icsEsc(desc),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(title),"TRIGGER:PT0S","END:VALARM","END:VEVENT")}
   model.cards.forEach(function(k){if(!k.data)return;
     reminders(k.data).filter(function(r){return !r.past}).forEach(function(r,i){
       var nm=multi?" ("+k.name+")":"";
       var title=r.k===0?"Último día para pagar tu tarjeta"+nm:r.k===3?"Día recomendado para pagar tu tarjeta"+nm:"Aviso de pago"+nm+" · "+r.lbl;
-      ev("tc-"+k.id+"-"+icsDate(r.d,9,0)+"-"+i,r.d,title,(multi?k.name+": ":"")+r.msg+" Información general: confirma los montos exactos en tu banco.")})});
+      ev("tc-"+k.id+"-"+icsDate(r.d,9,0)+"-"+i,r.d,title,(multi?k.name+": ":"")+r.msg+" Información general: confirma los montos exactos en tu banco.",title,"Abre Tarjeta Clara para ver cuánto pagar.")})});
   model.subs.forEach(function(x){subOcc(x,12).forEach(function(d,i){
     var a=new Date(d.getFullYear(),d.getMonth(),d.getDate()-x.lead);if(a<t0)return;
     var title=(x.lead===1?"Mañana te cobran ":"En "+x.lead+" días te cobran ")+x.name+" ("+amtText(x)+")";
-    ev("tc-s-"+x.id+"-"+icsDate(d,0,0),a,title,"Se cobra "+amtText(x)+" el "+longDate(d)+" en tu tarjeta "+cardName(x.cardId)+". Revisa que tengas saldo o línea disponible.")})});
-  L.push("END:VCALENDAR");return {text:L.join("\r\n"),count:n}}
+    ev("tc-s-"+x.id+"-"+icsDate(d,0,0),a,title,"Se cobra "+amtText(x)+" el "+longDate(d)+" en tu tarjeta "+cardName(x.cardId)+". Revisa que tengas saldo o línea disponible.",(x.lead===1?"Mañana te cobran ":"En "+x.lead+" días te cobran ")+x.name,"Revisa que tengas saldo o línea en tu tarjeta.")})});
+  L.push("END:VCALENDAR");return {text:L.join("\r\n"),count:n,push:P}}
 function downloadIcs(){
   var r=buildIcs();
   if(!r.count){toast("Ya pasaron todas las fechas. Carga tu nuevo estado de cuenta o agrega cobros.");return}
   saveFile("recordatorios-tarjeta-clara.ics",new Blob([r.text],{type:"text/calendar;charset=utf-8"}),"Listo. Abre el archivo y elige «Agregar al calendario».","No se guardó el archivo. Puedes intentarlo de nuevo.")}
+/* ---------- avisos al celular (notificaciones) ---------- */
+var PUSH_API="";
+var WEB=typeof claude==="undefined"&&window.isSecureContext&&"serviceWorker" in navigator;
+var push={busy:false,on:store.get("tc_push")==="1",timer:null};
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+function pushMode(){
+  if(!PUSH_API||!WEB)return "none";
+  if(!("PushManager" in window)||!("Notification" in window))return isIOS()&&!isStandalone()?"ios-install":"unsupported";
+  if(Notification.permission==="denied")return "denied";
+  return push.on&&Notification.permission==="granted"?"on":"off"}
+function pushId(){var id=store.get("tc_push_id");if(!id||!/^[A-Za-z0-9_-]{16,64}$/.test(id)){var b=new Uint8Array(18);crypto.getRandomValues(b);id=btoa(String.fromCharCode.apply(null,b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");store.set("tc_push_id",id)}return id}
+function keyBytes(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var r=atob(s),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function api(path,body){return fetch(PUSH_API+path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
+function getSub(force){return navigator.serviceWorker.ready.then(function(reg){
+  return reg.pushManager.getSubscription().then(function(s){if(s&&!force)return s;
+    return api("/key").then(function(k){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(k.key)})})})})}
+function pushItems(){var t=isoDay(today0());return (buildIcs().push||[]).filter(function(i){return i.date>=t}).slice(0,200)}
+function syncPush(force){if(pushMode()!=="on")return Promise.resolve();
+  return getSub(false).then(function(s){
+    var items=pushItems(),body={id:pushId(),sub:s.toJSON(),tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Lima"),items:items};
+    var h=isoDay(today0())+JSON.stringify(body);if(!force&&store.get("tc_push_h")===h)return;
+    return api("/sync",body).then(function(){store.set("tc_push_h",h)})})}
+function queuePush(){if(pushMode()!=="on")return;clearTimeout(push.timer);push.timer=setTimeout(function(){syncPush().catch(function(){})},1500)}
+function enablePush(){if(push.busy)return;push.busy=true;render();
+  Promise.resolve(Notification.requestPermission()).then(function(p){
+    if(p!=="granted")throw {msg:p==="denied"?"Bloqueaste los avisos. Puedes activarlos en los ajustes del celular.":"No diste permiso. Puedes intentarlo otra vez."};
+    return getSub(false)}).then(function(){push.on=true;store.set("tc_push","1");return syncPush(true)}).then(function(){
+    push.busy=false;render();party();toast("¡Listo! Te aviso en este celular antes de cada pago.")
+  }).catch(function(e){push.busy=false;if(!(e&&e.msg)){push.on=false;store.del("tc_push")}render();toast(e&&e.msg?e.msg:"No se pudo activar. Revisa tu internet e inténtalo otra vez.")})}
+function disablePush(){push.on=false;store.del("tc_push");store.del("tc_push_h");render();
+  api("/off",{id:pushId()}).catch(function(){});
+  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(s){if(s)return s.unsubscribe()}).catch(function(){});
+  toast("Apagamos los avisos en este celular.")}
+function testPush(){if(push.busy)return;push.busy=true;render();
+  syncPush(true).then(function(){return api("/test",{id:pushId()})}).then(function(){push.busy=false;render();toast("Te mandamos un aviso de prueba. Debería llegar en unos segundos.")})
+  .catch(function(){push.busy=false;render();toast("No llegó el aviso de prueba. Apaga y vuelve a activar los avisos.")})}
+function pushCard(){var m=pushMode();if(m==="none")return "";
+  var h='<div class="card"><h2>Avisos en mi celular</h2>';
+  if(m==="on")h+='<p><b>✔ Avisos activados en este celular.</b> Te llegan a las 8 de la mañana el día que toca, aunque la app esté cerrada.</p>'+
+    '<button class="btn alt" data-a="push-test"'+(push.busy?' disabled':'')+'>'+(push.busy?'Enviando…':'Mandarme un aviso de prueba')+'</button>'+
+    '<button class="btn alt small" data-a="push-off">Apagar avisos</button>';
+  else if(m==="off")h+='<p>Te llega un aviso el día que toca pagar, aunque la app esté cerrada.</p>'+
+    '<button class="btn" data-a="push-on"'+(push.busy?' disabled':'')+'>'+(push.busy?'Activando…':'Activar avisos')+'</button>'+
+    '<p class="hint">Solo guardamos el nombre y la fecha de cada pago, para poder avisarte.</p>';
+  else if(m==="ios-install")h+='<p>En iPhone, primero pon la app en tu pantalla de inicio: en <b>Safari</b> toca <b>Compartir</b> (el cuadrado con una flecha) y luego <b>Agregar a inicio</b>.</p><p>Después abre Tarjeta Clara desde el ícono y activa los avisos aquí.</p>';
+  else if(m==="denied")h+='<p>Los avisos están bloqueados. Actívalos en los ajustes del celular, en Notificaciones, para Tarjeta Clara.</p>';
+  else h+='<p>Este navegador no permite avisos. Abre la app en Chrome (Android) o en Safari (iPhone).</p>';
+  return h+'</div>'}
+if(WEB){navigator.serviceWorker.register("sw.js").catch(function(){});
+  if(push.on)setTimeout(function(){syncPush().catch(function(){})},2500)}
 function viewAvisos(){var c=state.card,subs=model.subs,t0=today0();
   if(!c&&!subs.length)return pickerHtml()+'<h1>Tu calendario</h1><div class="card">'+mi("echado","empty")+'<p>Carga tu estado de cuenta o anota tus cobros, y los ves aquí en un calendario.</p><button class="btn" data-tab="cargar">Cargar mi estado de cuenta</button><button class="btn alt" data-tab="cobros">Agregar un cobro</button></div>';
   var marks={},months=[],h=pickerHtml()+'<h1>Tu calendario</h1>',rs=null,due,rec,recDate,isDue;
@@ -839,7 +896,9 @@ function viewAvisos(){var c=state.card,subs=model.subs,t0=today0();
   if(subs.length){h+='<div class="card"><h2>Cobros que vienen</h2>';
     upcoming(6).forEach(function(u){var x=u.s;h+='<div class="rem"><div class="d">'+esc(sd(u.d))+'<small>Cobro</small></div><div style="flex:1"><div><b>'+esc(x.name)+'</b> · '+esc(amtText(x))+'</div><div class="muted">'+esc(cardName(x.cardId))+' · Aviso '+x.lead+(x.lead===1?' día':' días')+' antes</div></div></div>'});
     h+='</div>'}
-  h+='<div class="card"><h2>Avisos en mi celular</h2><p>Pon estas fechas con alarma en tu celular.</p>'+
+  var pc=pushCard();
+  if(pc)h+=pc+'<details><summary>Prefiero ponerlo en mi calendario</summary><div class="body"><button class="btn alt" data-a="ics">Agregar recordatorios a mi calendario</button><p class="hint">Abre el archivo que se descarga.</p></div></details>';
+  else h+='<div class="card"><h2>Avisos en mi celular</h2><p>Pon estas fechas con alarma en tu celular.</p>'+
     '<button class="btn" data-a="ics">Agregar recordatorios a mi calendario</button>'+
     '<p class="hint">Abre el archivo que se descarga.</p></div>';
   if(c){h+='<details'+(state.phone>=0?' open':'')+'><summary>Ver mis avisos</summary><div class="body">';
@@ -960,7 +1019,7 @@ var deferredPrompt=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredPrompt=e;if(state.tab==="inicio")render()});
 window.addEventListener("appinstalled",function(){deferredPrompt=null;render()});
 function isStandalone(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
-function installCard(){return "";
+function installCard(){if(!WEB)return "";
   if(isStandalone())return "";
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   if(deferredPrompt)return '<div class="card"><h2>Ponla en tu celular</h2><p>Se abre como cualquier app, sin tienda.</p><button class="btn" data-a="install">Instalar en mi celular</button></div>';
@@ -1060,6 +1119,9 @@ document.addEventListener("click",function(e){
   else if(a==="size-"){si=Math.max(0,si-1);store.set("tc_size",si);applyScale()}
   else if(a==="borrar"){state.card=null;state.draft=null;save();go("inicio");toast("Borramos los datos de esta tarjeta.")}
   else if(a==="ics"){downloadIcs()}
+  else if(a==="push-on"){enablePush()}
+  else if(a==="push-off"){disablePush()}
+  else if(a==="push-test"){testPush()}
   else if(a==="simset"){var si2=$("#simIn");if(si2){si2.value=(+t.dataset.v).toFixed(2);updateSim()}}
   else if(a==="backup"){saveBackup()}
   else if(a==="paid"&&c){c.paid=ymd(nextDue(c.dia));save();render();party();toast("¡Bien! Anotamos tu pago de este mes.")}
