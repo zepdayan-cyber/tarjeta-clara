@@ -397,7 +397,7 @@ h1,h2,.pk,.vcard b,.subrow .tx b,.subrow .tx small,.rem b,.amt b,.factx{overflow
 #welcome .wtail .ttip{transition:opacity .2s}
 #welcome .wtail .ttip path{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
 #welcome .wtail>path{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
-#welcome .wsec{position:relative;z-index:1;padding:0 2.5rem;min-height:72vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#welcome .wsec{position:relative;z-index:1;padding:0 3.25rem;min-height:72vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 #welcome .wsec#w0{min-height:88vh;justify-content:flex-start;padding-top:4vh}
 #welcome .wcat{position:absolute;left:0;top:0;width:9.5rem;z-index:2}
 #welcome .wcat.now{transition:none}
@@ -901,9 +901,9 @@ function openWelcome(){if($("#welcome"))return;var p=profile||{};
     var from=shown,t0=performance.now();(function step(t){var k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);show(from+(goal-from)*e);if(k<1)anim=requestAnimationFrame(step)})(t0)}
   function layout(){W=wrap.clientWidth;var H=wrap.scrollHeight;tail.setAttribute("width",W);tail.setAttribute("height",H);tail.setAttribute("viewBox","0 0 "+W+" "+H);
     var s=box(slot),cw=cat.offsetWidth,ch=cat.offsetHeight,cx=s.r-cw,cy=s.b-ch;cat.style.transform="translate("+cx.toFixed(1)+"px,"+cy.toFixed(1)+"px)";
-    var m=20,side=W-m,rx=cx+cw*142/160,ry=cy+ch*.7;
+    var m=16,side=W-m,rx=cx+cw*142/160,ry=cy+ch*.7;
     var d="M"+rx.toFixed(1)+" "+ry.toFixed(1)+" C"+(rx+(side-rx)*.75).toFixed(1)+" "+(ry-2).toFixed(1)+" "+side+" "+(ry+14).toFixed(1)+" "+side+" "+(ry+70).toFixed(1);
-    secs.forEach(function(sec,k){var ks=[].slice.call(sec.children).filter(function(x){return x.offsetHeight&&!x.classList.contains("wslot")}),endY=box(ks[ks.length-1]).b+34;
+    secs.forEach(function(sec,k){var ks=[].slice.call(sec.children).filter(function(x){return x.offsetHeight&&!x.classList.contains("wslot")}),endY=box(ks[ks.length-1]).b+44;
       d+=" L"+side+" "+endY.toFixed(1);meas.setAttribute("d",d);stops[k]=meas.getTotalLength();
       if(k<secs.length-1){var nx=secs[k+1].querySelector(".wbox,h1,.btn"),nt=box(nx).t,other=side===m?W-m:m,y1=endY+12,y2=Math.max(y1+80,nt-8),kk=(y2-y1)*.62;
         d+=" L"+side+" "+y1.toFixed(1)+" C"+side+" "+(y1+kk).toFixed(1)+" "+other+" "+(y2-kk).toFixed(1)+" "+other+" "+y2.toFixed(1);side=other}});
