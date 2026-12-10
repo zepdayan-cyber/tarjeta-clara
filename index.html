@@ -509,6 +509,35 @@ body.dark .petroom{background:linear-gradient(#2B2740 0 70%,#1C1A28 70%)}
 body.dark .michi [fill="#13132e"]:not(.pup){fill:#F6F3EC}body.dark .michi [stroke="#13132e"]{stroke:#F6F3EC}body.dark .michi .eyes [fill="#ffffff"]{fill:#E9B43A}body.dark .michi .pup{fill:#13132e}body.dark .michi .yeye [stroke="#ffffff"]{stroke:#13132e}body.dark #welcome .wtail>path,body.dark #welcome .wtail .ttip path{stroke:#F6F3EC}body.dark svg[viewBox="0 0 120 100"] [fill="#1F1B2E"]:not([r="2.3"]){fill:#F6F3EC}body.dark svg[viewBox="0 0 120 100"] [stroke="#1F1B2E"]{stroke:#F6F3EC}body.dark svg[viewBox="0 0 120 100"] circle[fill="#fff"]{fill:#E9B43A}
 body.dark #welcome .wnext,body.dark #welcome .wages button[aria-pressed=true]{color:#C9BBFF}body.dark .btn:not(.alt):not(.danger){color:#fff}.pethd{margin-top:1.6rem}.moodbox{display:flex;align-items:center;justify-content:center;min-height:4.3em;margin-top:.2rem}.moodbox .mood{margin:0}.petroom,body.dark .petroom{background:var(--card);border-color:transparent}.petbtn::before{content:"";position:absolute;left:1%;right:2%;bottom:calc(19% - 11px);height:18px;border-radius:50%;background:rgba(31,27,46,.13)}.petbtn:has(.m-echado)::before{left:6%;right:5%;bottom:calc(23% - 11px)}.petbtn:has(.m-alerta)::before{left:27%;right:29%;bottom:calc(15% + 0px)}body.dark .petbtn::before{background:rgba(0,0,0,.45)}.mood,.mood.alerta,.mood.feliz,.mood.dormido,.factcard .bubble,body.dark .mood.alerta,body.dark .mood.dormido{color:var(--ink)!important}.mood,.mood.alerta,.mood.feliz,.mood.dormido,body.dark .mood.alerta,body.dark .mood.dormido,body.dark .mood.feliz{background:var(--soft)!important}body.dark .mood.dormido{background:var(--soft);color:var(--ink)}body.dark .mood.alerta{background:var(--warn-bg);color:#FFD27A}body.dark .tip{background:var(--soft);border-color:#4D4380}
 body.dark .bubble,body.dark .rec,body.dark .note{color:var(--ink)}
+
+/* ---------- Tablet y PC ---------- */
+.petsec{break-inside:avoid}
+@media (min-width:700px){
+ main{max-width:48rem;padding:1.4rem 1.5rem}
+ .top{max-width:48rem;margin:0 auto;border-bottom:0}
+ .tabs{left:50%;right:auto;transform:translateX(-50%);width:min(36rem,calc(100% - 2rem));bottom:.8rem;border:2px solid var(--line);border-bottom-width:5px;border-radius:22px;padding:.1rem .4rem;box-shadow:0 10px 30px rgba(31,27,46,.10)}
+ body{padding-bottom:calc(7.5rem + env(safe-area-inset-bottom,0px))}
+ #toast{bottom:calc(7rem + env(safe-area-inset-bottom,0px))}
+ .icols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.25rem;align-items:start}
+ main[data-view=avisos]{column-count:2;column-gap:1.25rem}
+ main[data-view=avisos]>*{break-inside:avoid}
+ main[data-view=inicio]>h1,main[data-view=inicio]>.hi,main[data-view=inicio]>.tip,main[data-view=avisos]>h1,main[data-view=avisos]>.tip,main[data-view=inicio]>.picker,main[data-view=avisos]>.picker{column-span:all}
+ #settings{align-items:center}
+ #settings .sbox{border-radius:22px;border-bottom:2px solid var(--line);max-height:86vh}
+}
+@media (min-width:1100px){
+ body{padding:0 0 2rem 16rem}
+ .top{position:fixed;left:0;top:0;width:16rem;max-width:none;margin:0;padding:1.3rem 1.2rem!important;z-index:7;background:transparent!important}
+ .tabs{left:0;top:0;bottom:0;right:auto;transform:none;width:16rem;border:0;border-right:2px solid var(--line);border-radius:0;box-shadow:none;display:flex;flex-direction:column;gap:.4rem;padding:5.2rem .9rem 1rem;background:var(--bg)!important}
+ .tabs button{flex-direction:row;justify-content:flex-start;gap:.8rem;min-height:3.4rem;margin:0;padding:0 .9rem;font-size:1.05rem;background:transparent}
+ .tabs button[aria-current=page] svg{width:2.4rem;height:2rem}
+ .tabs button.worry::after{top:.6rem;right:auto;left:2.4rem}
+ main{max-width:68rem;padding:2rem 2.5rem}
+ .icols{gap:1.75rem}main[data-view=avisos]{column-gap:1.75rem}
+ main[data-view=cargar],main[data-view=cobros],main[data-view=aprender]{max-width:46rem;margin:0 auto}
+ .syncbar{margin-left:auto;margin-right:auto}
+ #toast{bottom:2rem;left:calc(50% + 8rem)}
+}
 </style>
 </head>
 <body class="boot">
@@ -732,7 +761,7 @@ function viewMichi(){var lv=loveToday(),seen=pet.seen.slice().sort(function(a,b)
    '<div class="card factcard" id="fact" aria-live="polite">'+factHtml()+'</div>'+
    T('<p class="hint" id="petcount">Datos extra: <b>')+seen.length+T(' de ')+FACTS.length+'</b></p>';
   if(seen.length)h+=T('<details><summary>Ver lo que ya aprendí</summary><div class="body"><ol class="learned">')+seen.map(function(i){return '<li>'+esc(FACTS[i])+'</li>'}).join("")+'</ol></div></details>';
-  return h}
+  return '<section class="petsec">'+h+'</section>'}
 /* Michi vivo: mira tu dedo, parpadea y se le dilatan las pupilas */
 function michiDilate(ms){if(calm())return;var els=document.querySelectorAll(".michi");for(var i=0;i<els.length;i++)els[i].classList.add("dil");clearTimeout(michiDilate.h);michiDilate.h=setTimeout(function(){var e=document.querySelectorAll(".michi.dil");for(var i=0;i<e.length;i++)e[i].classList.remove("dil")},ms||1800)}
 var michiEyes=(function(){var px=null,py=null,raf=0,idle=0,last=0;
@@ -856,10 +885,11 @@ function inicioCobros(){
     list.forEach(function(u){h+=subRow(u.s,u.d,T('data-tab="cobros"'))})}
   return h+T('<button class="btn alt" data-tab="cobros">Ver todos mis cobros</button><button class="btn alt" data-a="sadd" style="margin-top:.6rem">＋ Agregar cobro</button></div>')}
 function viewInicio(){var learn=T('<button class="btn alt" data-tab="aprender">Aprende lo básico</button>');
-  if(!state.card&&model.subs.length)return inicioCobros()+viewMichi()+learn;
-  var h=viewInicioCard(),i=h.lastIndexOf('<p class="foot">'),extra=(state.card&&model.subs.length?inicioCobros():"")+viewMichi()+learn;
-  h=i>-1?h.slice(0,i)+extra+h.slice(i):h+extra;
-  return pickerHtml()+h}
+  var A,foot="",B=viewMichi()+learn+forYouCard()+pushPrompt();
+  if(!state.card&&model.subs.length)A=inicioCobros();
+  else{var h=viewInicioCard(),i=h.lastIndexOf('<p class="foot">');if(i>-1){foot=h.slice(i);h=h.slice(0,i)}A=h;if(state.card&&model.subs.length)B=inicioCobros()+B}
+  if(!A)return pickerHtml()+B+foot;
+  return pickerHtml()+'<div class="icols"><div class="icol">'+A+'</div><div class="icol">'+B+'</div></div>'+foot}
 
 function ring(n,tone){var r=44,C=+(2*Math.PI*r).toFixed(1),f=n<0?1:Math.max(.05,Math.min(1,n/30)),col={ok:"var(--good)",warn:"#FFB020",bad:"#FF4B4B"}[tone]||"var(--brand)";
   var mid=n<0?'<b class="rn">✔</b>':n===0?T('<b class="rn">HOY</b>'):'<b class="rn">'+n+'</b><small>'+(n===1?T('día'):T('días'))+'</small>';
@@ -1390,7 +1420,7 @@ function perchMichi(){var p=PERCH[state.tab],m=$("#main");if(!p||!m)return;
 function render(){
   var v={inicio:viewInicio,cargar:viewCargar,cobros:viewCobros,avisos:viewAvisos,aprender:viewAprender}[state.tab]();
   var hi=state.tab==="inicio"&&hiName()?'<p class="hi">Hola, '+esc(hiName())+' 👋</p>':"";
-  $("#main").innerHTML=T(hi+tipHtml(state.tab)+v+(state.tab==="inicio"?forYouCard()+pushPrompt():""));
+  $("#main").dataset.view=state.tab;$("#main").innerHTML=T(hi+tipHtml(state.tab)+v);
   perchMichi();
   if(ageGroup()==="joven"&&state.tab==="inicio"){var dd=document.querySelector("#main details");if(dd)dd.open=true}countUp();if(state.tab==="inicio")bindPet();if(typeof vaQr==="function"&&VA.code)vaQr();var mt=document.querySelector('.tabs [data-tab="inicio"]');if(mt){var mw=michiMood().p==="alerta";mt.classList.toggle("worry",mw);mt.setAttribute("aria-label",mw?T("Inicio: Michi tiene un aviso"):T("Inicio"))}
   document.querySelectorAll(".tabs button").forEach(function(b){if(b.dataset.tab===state.tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
