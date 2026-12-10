@@ -398,9 +398,12 @@ h1,h2,.pk,.vcard b,.subrow .tx b,.subrow .tx small,.rem b,.amt b,.factx{overflow
 #welcome .wtail .ttip path{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
 #welcome .wtail>path{fill:none;stroke:#1F1B2E;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
 #welcome .wsec{position:relative;z-index:1;min-height:72vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-#welcome .wsec:first-child{min-height:88vh;justify-content:flex-start;padding-top:2vh}
-#welcome .whead{width:13rem}
-#welcome .whead svg{width:100%;height:auto}
+#welcome .wsec#w0{min-height:88vh;justify-content:flex-start;padding-top:4vh}
+#welcome .wcat{position:absolute;left:0;top:0;width:9.5rem;z-index:2;transition:transform .65s cubic-bezier(.45,.05,.25,1)}
+#welcome .wcat.now{transition:none}
+#welcome .wcat svg{width:100%;height:auto;display:block;transition:transform .3s}
+#welcome .wcat.flip svg{transform:scaleX(-1)}
+#welcome .wslot{width:100%;max-width:21rem;height:6.4rem;flex:none}
 #welcome h1{font-size:2rem;margin:.6rem 0 .2rem}
 #welcome .wsub{color:var(--muted);margin:0 0 1rem;font-size:1.15rem}
 #welcome .wbox{background:#fff;border:3px solid var(--line);border-bottom-width:6px;border-radius:22px;padding:1.2rem 1.1rem;width:100%;max-width:21rem;text-align:left}
@@ -863,59 +866,58 @@ var HEAD='<svg viewBox="0 0 160 100" aria-hidden="true"><g fill="#1F1B2E" stroke
 var AGES=[["joven","Menos de 30"],["adulto","De 30 a 59"],["mayor","60 o más"]];
 function openWelcome(){if($("#welcome"))return;var p=profile||{};
   var w=document.createElement("div");w.id="welcome";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label","Bienvenida");
-  w.innerHTML='<div class="wwrap"><svg class="wtail" aria-hidden="true"><path d=""/><g class="ttip"><path d="M-2 0 C10 0 20 6 20 16 C20 24 10 26 8 18"/></g></svg>'+
-    '<section class="wsec"><div class="whead">'+HEAD+'</div><h1>¡Hola! Soy Michi</h1><p class="wsub">Te ayudo con tu tarjeta y tus pagos.</p><span class="wdown" aria-hidden="true">↓</span><button type="button" class="wnext" data-w="go1">Empezar</button></section>'+
-    '<section class="wsec" id="w1"><div class="wbox"><h2><label for="wname">¿Cómo te llamas?</label></h2><input id="wname" type="text" autocomplete="given-name" maxlength="30" placeholder="Tu nombre" value="'+esc(p.name||"")+'"></div><button type="button" class="wnext" data-w="go2">Siguiente ↓</button></section>'+
-    '<section class="wsec" id="w2"><div class="wbox"><h2 id="wageh">¿Cuántos años tienes?</h2><div class="wages" role="group" aria-labelledby="wageh">'+
+  w.innerHTML='<div class="wwrap"><svg class="wtail" aria-hidden="true"><path d=""/><g class="ttip"><path d="M-2 0 C10 0 20 6 20 16 C20 24 10 26 8 18"/></g></svg><div class="wcat" aria-hidden="true">'+HEAD+'</div>'+
+    '<section class="wsec" id="w0"><div class="wslot" data-side="r"></div><h1>¡Hola! Soy Michi</h1><p class="wsub">Te ayudo con tu tarjeta y tus pagos.</p><span class="wdown" aria-hidden="true">↓</span><button type="button" class="wnext" data-w="go1">Empezar</button></section>'+
+    '<section class="wsec" id="w1"><div class="wslot" data-side="l"></div><div class="wbox"><h2><label for="wname">¿Cómo te llamas?</label></h2><input id="wname" type="text" autocomplete="given-name" maxlength="30" placeholder="Tu nombre" value="'+esc(p.name||"")+'"></div><button type="button" class="wnext" data-w="go2">Siguiente ↓</button></section>'+
+    '<section class="wsec" id="w2"><div class="wslot" data-side="r"></div><div class="wbox"><h2 id="wageh">¿Cuántos años tienes?</h2><div class="wages" role="group" aria-labelledby="wageh">'+
       AGES.map(function(a){return '<button type="button" data-w="age" data-v="'+a[0]+'" aria-pressed="'+(p.age===a[0])+'">'+a[1]+'</button>'}).join("")+
       '</div><p class="whint">Así te explico mejor. Se guarda solo en tu celular.</p></div></section>'+
-    '<section class="wsec wend" id="w3">'+mi("feliz")+'<h1 id="wbye">¡Qué gusto!</h1><p class="wsub">Ya podemos empezar.</p><button type="button" class="btn" data-w="done">Empezar</button></section>'+
+    '<section class="wsec wend" id="w3"><h1 id="wbye">¡Qué gusto!</h1><p class="wsub">Ya podemos empezar.</p><button type="button" class="btn" data-w="done">Empezar</button></section>'+
     '</div>';
   document.body.appendChild(w);document.body.style.overflow="hidden";
   var sel=p.age||"";
   function bye(){var n=($("#wname")||{}).value||"";n=n.trim();$("#wbye").textContent=n?"¡Qué gusto, "+n+"!":"¡Qué gusto!"}
   function to(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:calm()?"auto":"smooth",block:"center"})}
   w.addEventListener("input",bye);bye();
-  w.addEventListener("change",function(e){if(e.target.id==="wname"&&e.target.value.trim())grow(1)});
-  w.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="wname"){e.preventDefault();e.target.blur();grow(1);to("w2")}});
+  w.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="wname"){e.preventDefault();e.target.blur();to("w2")}});
   w.addEventListener("click",function(e){var b=e.target.closest("[data-w]");if(!b)return;var k=b.dataset.w;
-    if(k==="go1"){to("w1");setTimeout(function(){var i=$("#wname");if(i)i.focus({preventScroll:true})},calm()?0:450)}
-    else if(k==="go2"){grow(1);to("w2")}
-    else if(k==="age"){sel=b.dataset.v;w.querySelectorAll('[data-w="age"]').forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});grow(2);setTimeout(function(){to("w3")},250)}
+    if(k==="go1"){to("w1");setTimeout(function(){var i=$("#wname");if(i)i.focus({preventScroll:true})},calm()?0:700)}
+    else if(k==="go2"){to("w2")}
+    else if(k==="age"){sel=b.dataset.v;w.querySelectorAll('[data-w="age"]').forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});setTimeout(function(){to("w3")},250)}
     else if(k==="done"){var n=(($("#wname")||{}).value||"").trim().slice(0,30),first=!profile;
       profile={name:n,age:sel,at:Date.now()};store.set("tc_profile",JSON.stringify(profile));
       if(first&&sel==="mayor"&&store.get("tc_size")===null){si=1;store.set("tc_size",si);applyScale()}
       closeWelcome()}});
-  var tail=w.querySelector(".wtail"),path=tail.querySelector("path"),tip=tail.querySelector(".ttip"),len=0,stops=[],stage=0,shown=-1,anim=null;
-  var meas=document.createElementNS("http://www.w3.org/2000/svg","path");
-  stage=p.age?2:p.name?1:0;
+  /* Michi se pasa de lado en cada paso; su cola baja hasta debajo del dato y termina en curva */
+  var wrap=w.querySelector(".wwrap"),cat=w.querySelector(".wcat"),tail=w.querySelector(".wtail"),path=tail.querySelector("path"),tip=tail.querySelector(".ttip");
+  var secs=[].slice.call(w.querySelectorAll(".wsec")),slots=[].slice.call(w.querySelectorAll(".wslot"));
+  var active=0,slotNow=-1,len=0,shown=0,anim=null,timer=null,W=0;
+  function box(el){var r=el.getBoundingClientRect(),r0=wrap.getBoundingClientRect();return {t:r.top-r0.top,b:r.bottom-r0.top,l:r.left-r0.left,r:r.right-r0.left}}
   function tipAt(L){L=Math.max(2,Math.min(len,L));var a=path.getPointAtLength(L),b=path.getPointAtLength(L-2),ang=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI;
-    var dx=a.x-b.x,dy=a.y-b.y,cx=(+tail.getAttribute("width")||0)/2,flip=(-dy)*(cx-a.x)<0?" scale(1 -1)":"";
+    var flip=(-(a.y-b.y))*(W/2-a.x)<0?" scale(1 -1)":"";
     tip.setAttribute("transform","translate("+a.x.toFixed(1)+" "+a.y.toFixed(1)+") rotate("+ang.toFixed(1)+")"+flip);tip.style.opacity=L>8?1:0}
-  function build(){var wrap=w.querySelector(".wwrap"),W=wrap.clientWidth,H=wrap.scrollHeight,r0=wrap.getBoundingClientRect();
-    tail.setAttribute("width",W);tail.setAttribute("height",H);tail.setAttribute("viewBox","0 0 "+W+" "+H);
-    function box(el){var r=el.getBoundingClientRect();return {t:r.top-r0.top,b:r.bottom-r0.top,l:r.left-r0.left,r:r.right-r0.left}}
-    var secs=[].slice.call(w.querySelectorAll(".wsec")),m=Math.max(13,(W-336)/2-14);
-    function cbox(sec){var ks=[].slice.call(sec.children).filter(function(c){return c.offsetHeight}),a=box(ks[0]),z=box(ks[ks.length-1]);return {t:a.t,b:z.b}}
-    var head=box(w.querySelector(".whead")),side=W-m,hw=head.r-head.l,hh=head.b-head.t,x=head.l+hw*142/160,y=head.t+hh*70/100;
-    var d="M"+x+" "+y+" C"+(x+24)+" "+(y-2)+" "+side+" "+(y-8)+" "+side+" "+(y+50);y+=50;
-    for(var k=0;k<secs.length;k++){var cb=cbox(secs[k]);
-      if(k<secs.length-1){var nb=cbox(secs[k+1]),cy=(cb.b+nb.t)/2,other=side===m?W-m:m,h=Math.min(70,(nb.t-cb.b)/2-10);
-        d+=" L"+side+" "+(cy-h);meas.setAttribute("d",d);stops[k]=meas.getTotalLength();d+=" C"+side+" "+cy+" "+other+" "+(cy)+" "+other+" "+(cy+h);side=other;y=cy+h}
-      else{var ey=cb.b+40;d+=" L"+side+" "+(ey-30)+" C"+side+" "+(ey+10)+" "+(side===m?side+50:side-50)+" "+(ey+12)+" "+(side===m?side+46:side-46)+" "+(ey-14)}}
-    path.setAttribute("d",d);len=path.getTotalLength();
-    path.style.strokeDasharray=len+" "+len;shown=-1;draw(true)}
-  function show(L){shown=L;path.style.strokeDashoffset=Math.max(0,len-L);if(L>=len-1)tip.style.opacity=0;else tipAt(L)}
-  function draw(now){if(!len)return;var goal=stage>=2?len:(stops[stage]||len);
-    if(now||calm()||shown<0){cancelAnimationFrame(anim);show(goal);return}
-    var from=shown,t0=performance.now();cancelAnimationFrame(anim);
-    (function step(t){var k=Math.min(1,(t-t0)/800),e=1-Math.pow(1-k,3);show(from+(goal-from)*e);if(k<1)anim=requestAnimationFrame(step)})(t0)}
-  function grow(n){if(n>stage){stage=n;draw()}}
-  w._grow=grow;
-  window.addEventListener("resize",build);
-  w._unbind=function(){window.removeEventListener("resize",build)};
-  requestAnimationFrame(function(){build();setTimeout(build,600)});
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(build)}
+  function show(L){shown=Math.max(0,Math.min(len,L));path.style.strokeDashoffset=len-shown;if(shown<8)tip.style.opacity=0;else tipAt(shown)}
+  function animTo(goal,ms){cancelAnimationFrame(anim);if(calm()||!ms){show(goal);return}
+    var from=shown,t0=performance.now();(function step(t){var k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);show(from+(goal-from)*e);if(k<1)anim=requestAnimationFrame(step)})(t0)}
+  function catPos(si){var s=box(slots[si]),cw=cat.offsetWidth,ch=cat.offsetHeight,right=slots[si].dataset.side==="r";
+    var x=right?s.r-cw:s.l,y=s.b-ch;return {x:x,y:y,right:right,rx:right?x+cw*142/160:x+cw*18/160,ry:y+ch*.7}}
+  function placeCat(si){var c=catPos(si);cat.style.transform="translate("+c.x.toFixed(1)+"px,"+c.y.toFixed(1)+"px)";cat.classList.toggle("flip",!c.right);slotNow=si}
+  function makePath(k){var si=Math.min(k,2),c=catPos(si),m=Math.max(13,(W-336)/2-14),side=c.right?W-m:m;
+    var ks=[].slice.call(secs[k].children).filter(function(x){return x.offsetHeight&&!x.classList.contains("wslot")}),endY=box(ks[ks.length-1]).b+34;
+    var d="M"+c.rx+" "+c.ry+" C"+(c.rx+(c.right?24:-24))+" "+(c.ry-2)+" "+side+" "+(c.ry-8)+" "+side+" "+(c.ry+45)+" L"+side+" "+endY;
+    path.setAttribute("d",d);len=path.getTotalLength();path.style.strokeDasharray=len+" "+len}
+  function layout(){W=wrap.clientWidth;var H=wrap.scrollHeight;tail.setAttribute("width",W);tail.setAttribute("height",H);tail.setAttribute("viewBox","0 0 "+W+" "+H);
+    cat.classList.add("now");placeCat(Math.min(active,2));void cat.offsetWidth;cat.classList.remove("now");makePath(active);show(len)}
+  function setActive(k){if(k===active)return;var prevSlot=Math.min(active,2),si=Math.min(k,2);active=k;clearTimeout(timer);
+    if(si===prevSlot){var old=shown;makePath(k);show(Math.min(old,len));animTo(len,700);return}
+    animTo(0,calm()?0:250);
+    timer=setTimeout(function(){placeCat(si);timer=setTimeout(function(){makePath(k);show(0);animTo(len,800)},calm()?0:650)},calm()?0:250)}
+  function onScroll(){var c=w.scrollTop+w.clientHeight/2,best=0,bd=1e9;secs.forEach(function(s,i){var d=Math.abs(s.offsetTop+s.offsetHeight/2-c);if(d<bd){bd=d;best=i}});setActive(best)}
+  w.addEventListener("scroll",function(){requestAnimationFrame(onScroll)},{passive:true});
+  window.addEventListener("resize",layout);
+  w._unbind=function(){window.removeEventListener("resize",layout)};
+  requestAnimationFrame(function(){layout();setTimeout(layout,600)});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout)}
 function closeWelcome(){var w=$("#welcome");if(!w)return;if(w._unbind)w._unbind();document.body.style.overflow="";
   if(calm()){w.remove()}else{w.classList.add("out");setTimeout(function(){w.remove()},350)}
   go("inicio");setTimeout(function(){window.scrollTo(0,0)},60);if(hiName())toast("¡Hola, "+hiName()+"! Empecemos.")}
