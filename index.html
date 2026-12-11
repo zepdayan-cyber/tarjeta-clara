@@ -373,7 +373,7 @@ a{color:var(--blue-ink);font-weight:700}
 #toast{background:#fff;color:var(--ink);border:2px solid var(--line);border-bottom-width:5px;padding:.9rem 1.2rem .8rem;box-shadow:0 8px 24px rgba(31,27,46,.12)}
 #toast{align-items:center;gap:.7rem;text-align:left}
 #toast .tmi{width:2.8rem;flex:none}
-#toast.in{animation:toastIn .45s cubic-bezier(.2,1.3,.4,1) both}
+#toast.in{animation:toastIn .45s cubic-bezier(.2,1.3,.4,1) both}#toast.out{animation:toastOut .16s cubic-bezier(.23,1,.32,1) forwards}@keyframes toastOut{to{opacity:0;transform:translate(-50%,.75rem)}}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,1.5rem)}to{opacity:1;transform:translate(-50%,0)}}
 /* celebración al pagar */
 #party{position:fixed;inset:0;z-index:12;display:none;place-items:center;pointer-events:none;background:rgba(251,246,236,.7)}
@@ -472,6 +472,11 @@ button.brand{background:none;border:0;padding:.2rem .3rem .2rem 0;margin:0;font:
 button.brand:active{transform:scale(.97)}
 #settings{position:fixed;inset:0;z-index:40;background:rgba(20,16,36,.45);display:flex;align-items:flex-end;justify-content:center}
 #settings[hidden]{display:none}
+#settings.opening{animation:sbgIn .18s ease-out}#settings.opening .sbox{animation:sUp .28s cubic-bezier(.32,.72,0,1)}
+#settings.closing{animation:sbgOut .18s cubic-bezier(.23,1,.32,1) forwards;pointer-events:none}#settings.closing .sbox{animation:sDown .18s cubic-bezier(.23,1,.32,1) forwards}
+@keyframes sbgIn{from{background:rgba(20,16,36,0)}}@keyframes sbgOut{to{background:rgba(20,16,36,0)}}
+@keyframes sUp{from{transform:translateY(100%)}}@keyframes sDown{to{transform:translateY(100%)}}
+@keyframes sPop{from{opacity:0;transform:scale(.97)}}@keyframes sPopOut{to{opacity:0;transform:scale(.97)}}
 #settings .sbox{background:var(--card);color:var(--ink);width:100%;max-width:30rem;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:1rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom,0px));border:2px solid var(--line);border-bottom:0}
 #settings .shd{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 0 .4rem}
 #settings h2{margin:0;font-size:1.35rem}
@@ -544,7 +549,7 @@ body.dark .bubble,body.dark .rec,body.dark .note{color:var(--ink)}
  main[data-view=avisos]:not(:has(.emptycal)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.25rem;align-items:start}
  main[data-view=avisos]>h1,main[data-view=avisos]>.tip,main[data-view=avisos]>.picker,main[data-view=avisos]>.rec,main[data-view=avisos]>.note,main[data-view=avisos]>.calcard,main[data-view=avisos]>.foot{grid-column:1/-1}
  
- #settings{align-items:center}
+ #settings{align-items:center}#settings.opening .sbox{animation:sPop .2s cubic-bezier(.23,1,.32,1)}#settings.closing .sbox{animation:sPopOut .15s cubic-bezier(.23,1,.32,1) forwards}
  #settings .sbox{border-radius:22px;border-bottom:2px solid var(--line);max-height:86vh}
 }
 @media (min-width:1100px){
@@ -680,8 +685,9 @@ function settingsHtml(){var k=SPG&&SPT[SPG]?SPG:"";
     :T('<div class="shd"><h2 id="setTitle">Ajustes</h2><button type="button" class="sx" data-a="set-close" aria-label="Cerrar">✕</button></div>');
   return '<div class="sbox">'+hd+'<div class="spg'+(k?' sub':'')+'">'+(k?settingsPage(k):settingsMenu())+'</div>'+T('<button type="button" class="btn sdone" data-a="')+(k?'set-back':'set-close')+'">'+(k?T("Listo"):T("Cerrar"))+'</button></div>'}
 function setBind(){var r=$("#restore");if(r)r.addEventListener("change",onRestore);if(typeof vaQr==="function"&&VA.code)vaQr()}
-function openSettings(){var el=$("#settings");if(!el)return;SPG="";el.innerHTML=T(settingsHtml());setBind();el.hidden=false;document.body.style.overflow="hidden";var x=el.querySelector(".sx");if(x)x.focus()}
-function closeSettings(){var el=$("#settings");if(!el)return;el.hidden=true;el.innerHTML="";document.body.style.overflow="";var b=document.querySelector(".top .brand");if(b)b.focus()}
+function openSettings(){var el=$("#settings");if(!el)return;clearTimeout(closeSettings.t);clearTimeout(openSettings.t);el.classList.remove("closing");el.classList.add("opening");openSettings.t=setTimeout(function(){el.classList.remove("opening")},320);SPG="";el.innerHTML=T(settingsHtml());setBind();el.hidden=false;document.body.style.overflow="hidden";var x=el.querySelector(".sx");if(x)x.focus()}
+function closeSettings(){var el=$("#settings");if(!el||el.hidden||el.classList.contains("closing"))return;document.body.style.overflow="";var b=document.querySelector(".top .brand");if(b)b.focus();el.classList.remove("opening");clearTimeout(openSettings.t);
+  function done(){el.classList.remove("closing");el.hidden=true;el.innerHTML=""}if(calm()){done();return}el.classList.add("closing");closeSettings.t=setTimeout(done,190)}
 function refreshSettings(){var el=$("#settings");if(!el||el.hidden)return;var sc=el.querySelector(".sbox").scrollTop;el.innerHTML=T(settingsHtml());setBind();el.querySelector(".sbox").scrollTop=sc}
 function settingsAction(a,t){
   if(a==="set-open"){openSettings();return true}
@@ -720,7 +726,7 @@ function longDate(d){return d.toLocaleDateString(LOC(),{weekday:"long",day:"nume
 function shortDate(d){return d.toLocaleDateString(LOC(),{day:"numeric",month:"short"})}
 function whenText(n){return n===0?T("Hoy"):n===1?T("Mañana"):T("En ")+n+T(" días")}
 function monthlyRate(tea){return Math.pow(1+tea/100,1/12)-1}
-function toast(m){var t=$("#toast");t.innerHTML=mi("asomado","tmi")+"<span>"+esc(m)+"</span>";t.style.display="flex";t.classList.remove("in");void t.offsetWidth;t.classList.add("in");clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none"},3500)}
+function toast(m){var t=$("#toast");t.innerHTML=mi("asomado","tmi")+"<span>"+esc(m)+"</span>";t.style.display="flex";t.classList.remove("in","out");void t.offsetWidth;t.classList.add("in");clearTimeout(toast.h);toast.h=setTimeout(function(){if(calm()){t.style.display="none";return}t.classList.add("out");toast.h=setTimeout(function(){t.style.display="none";t.classList.remove("out")},170)},3500)}
 function saveLocal(){store.set("tc_cards",JSON.stringify({cards:model.cards,active:model.active}));store.set("tc_subs",JSON.stringify(model.subs));store.set("tc_upd",String(model.updatedAt||0));store.del("tc_card")}
 function save(){model.updatedAt=Date.now();saveLocal();queueCloud();if(typeof queueVault==="function")queueVault();if(typeof queuePush==="function")queuePush()}
 
