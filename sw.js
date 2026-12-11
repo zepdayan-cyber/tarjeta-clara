@@ -1,13 +1,13 @@
-/* Tarjeta Clara: recibe los avisos y los muestra en el celular. */
+/* Mishi: recibe los avisos y los muestra en el celular. */
 self.addEventListener("install", function () { self.skipWaiting(); });
 self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });
 
 self.addEventListener("push", function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: e.data ? e.data.text() : "" }; }
-  var title = d.title || "Tarjeta Clara";
+  var title = d.title || "Mishi";
   e.waitUntil(self.registration.showNotification(title, {
-    body: d.body || "Abre Tarjeta Clara para ver el detalle.",
+    body: d.body || "Abre Mishi para ver el detalle.",
     icon: "icons/icon-192.png",
     badge: "icons/badge-96.png",
     tag: d.tag || "tc",

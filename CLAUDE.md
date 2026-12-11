@@ -1,4 +1,4 @@
-# Tarjeta Clara
+# Mishi (antes Tarjeta Clara)
 
 ## UI/UX skills
 
