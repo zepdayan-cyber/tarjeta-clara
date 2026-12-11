@@ -280,14 +280,21 @@ a{color:var(--blue-ink);font-weight:700}
 .vcard b{display:block;font-size:1.35rem}
 .vcard small{font-size:1rem}
 
-#load{position:fixed;inset:0;z-index:15;display:none;place-items:center;background:var(--lc,#6C47FF);color:#fff}
-#load.on{display:grid;animation:lin .75s ease both}
+#load{position:fixed;inset:0;z-index:15;display:none;place-items:center;color:#fff;overflow:hidden}
+#load.on{display:grid;animation:lout 1s linear both}
+@keyframes lout{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
+#load .lbg{position:absolute;inset:0;background:var(--lc,#6C47FF);animation:lwipe .5s cubic-bezier(.77,0,.175,1) both}
+@keyframes lwipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#load .yarn{position:absolute;top:74%;left:0;width:8rem;height:8rem;margin:-4rem 0 0 -4rem;z-index:2;animation:lroll .5s cubic-bezier(.77,0,.175,1) both;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18))}
+@keyframes lroll{from{transform:translateX(-4rem) rotate(0)}to{transform:translateX(calc(100vw + 4rem)) rotate(540deg)}}
+#load .yarn svg{width:100%;height:100%;display:block;overflow:visible}#load .lthread{position:absolute;left:0;top:calc(74% - .7rem);width:100%;height:1.4rem}#load .lthread path{fill:none;stroke:rgba(255,255,255,.7);stroke-width:4px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#load .lbox{position:relative;z-index:1}
 @keyframes lin{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0;visibility:hidden}}
 #load .lbox{display:flex;flex-direction:column;align-items:center;gap:.8rem}
-#load .lic{width:6.5rem;height:6.5rem;border-radius:28px;background:#fff;color:var(--lc);display:grid;place-items:center;box-shadow:0 7px 0 var(--ld,#4B2BD1);animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+#load .lic{width:6.5rem;height:6.5rem;border-radius:28px;background:#fff;color:var(--lc);display:grid;place-items:center;box-shadow:0 7px 0 var(--ld,#4B2BD1);animation:pop .45s cubic-bezier(.2,1.4,.4,1) .3s both}
 #load .lic svg{width:3.6rem;height:3.6rem}
-#load b{font-size:1.8rem;font-weight:900;animation:up .35s ease .1s both}
-#load .ldots{display:flex;gap:.45rem}
+#load b{font-size:1.8rem;font-weight:900;animation:up .35s ease .4s both}
+#load .ldots{display:flex;gap:.45rem;animation:up .3s ease .4s both}
 #load .ldots i{width:.7rem;height:.7rem;border-radius:50%;background:#fff;opacity:.4;animation:dot .6s ease-in-out infinite}
 #load .ldots i:nth-child(2){animation-delay:.12s}#load .ldots i:nth-child(3){animation-delay:.24s}
 @keyframes dot{50%{opacity:1;transform:translateY(-5px)}}
@@ -582,7 +589,7 @@ body.dark .bubble,body.dark .rec,body.dark .note{color:var(--ink)}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden></div>
 <div id="party" aria-hidden="true"></div>
-<div id="load" aria-hidden="true"><div class="lbox"><span class="lic"></span><b></b><span class="ldots"><i></i><i></i><i></i></span></div></div>
+<div id="load" aria-hidden="true"><span class="lbg"><svg class="lthread" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10q25-9 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0"/></svg></span><span class="yarn"><svg viewBox="0 0 100 100"><defs><clipPath id="yclip"><circle cx="50" cy="50" r="46"/></clipPath></defs><circle cx="50" cy="50" r="46" fill="#fff"/><g clip-path="url(#yclip)" fill="none" stroke-linecap="round"><g stroke="var(--ld,#4B2BC9)" stroke-width="4"><path d="M30 2Q8 50 30 98"/><path d="M46 2Q22 50 46 98"/><path d="M62 4Q38 50 62 96"/></g><g stroke="#fff" stroke-width="10"><path d="M48 22Q76 30 98 56"/><path d="M44 38Q74 46 96 74"/><path d="M42 54Q70 62 88 90"/></g><g stroke="var(--ld,#4B2BC9)" stroke-width="4"><path d="M48 22Q76 30 98 56"/><path d="M44 38Q74 46 96 74"/><path d="M42 54Q70 62 88 90"/></g></g><circle cx="50" cy="50" r="46" fill="none" stroke="var(--ld,#4B2BC9)" stroke-width="4"/><path d="M80 84c8 6 10 12 6 18" fill="none" stroke="var(--ld,#4B2BC9)" stroke-width="4" stroke-linecap="round"/></svg></span><div class="lbox"><span class="lic"></span><b></b><span class="ldots"><i></i><i></i><i></i></span></div></div>
 
 <script>
 /* ===== Idioma: español / inglés (para practicar). T() traduce textos; LOC() fechas ===== */
@@ -1491,14 +1498,15 @@ function render(){
   refreshSettings()}
 var LOADS={inicio:[T("Inicio"),"#6C47FF","#4B2BC9"],cargar:[T("Tarjetas"),"#6C47FF","#4B2BC9"],cobros:[T("Cobros"),"#2563EB","#1D4ED8"],avisos:[T("Fechas"),"#E8730C","#B85A08"],michi:[T("Michi"),"#1F1B2E","#000000"],aprender:[T("Aprender"),"#13804C","#0E5F38"]};
 var BOOK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/><path d="M8 7h7M8 11h5"/></svg>';
-function showLoad(tab){var d=LOADS[tab],el=$("#load");if(!d||!el)return;
-  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+function showLoad(tab){var d=LOADS[tab],el=$("#load");if(!d||!el)return false;
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
   var b=document.querySelector('.tabs [data-tab="'+tab+'"] svg');
   el.querySelector(".lic").innerHTML=b?b.outerHTML:BOOK;el.querySelector("b").textContent=d[0];
   el.style.setProperty("--lc",d[1]);el.style.setProperty("--ld",d[2]);
   el.classList.remove("on");void el.offsetWidth;el.classList.add("on");
-  clearTimeout(showLoad.t);showLoad.t=setTimeout(function(){el.classList.remove("on")},750)}
-function go(tab){if(tabHidden(tab))tab="inicio";state.calI=null;if(tab!==state.tab)showLoad(tab);state.tab=tab;state.phone=-1;state.sub=null;state.addCard=false;state.confirm="";if(tab!=="cargar"){state.draft=null;state.banner=""}render();window.scrollTo(0,0);$("#main").focus()}
+  clearTimeout(showLoad.t);showLoad.t=setTimeout(function(){el.classList.remove("on")},1000);return true}
+function go(tab){if(tabHidden(tab))tab="inicio";state.calI=null;var anim=tab!==state.tab&&showLoad(tab);state.tab=tab;state.phone=-1;state.sub=null;state.addCard=false;state.confirm="";if(tab!=="cargar"){state.draft=null;state.banner=""}
+  function show(){render();window.scrollTo(0,0);$("#main").focus()}clearTimeout(go.t);if(anim)go.t=setTimeout(show,470);else show()}
 
 /* ---------- formulario ---------- */
 function onSubmit(e){e.preventDefault();
