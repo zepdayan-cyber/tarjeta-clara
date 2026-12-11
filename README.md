@@ -1,4 +1,4 @@
-# Tarjeta Clara
+# Mishi (antes Tarjeta Clara)
 
 App sencilla en español para entender tu tarjeta de crédito en Perú y recordar tus cobros de suscripciones. Con Michi, el gato que te avisa.
 
