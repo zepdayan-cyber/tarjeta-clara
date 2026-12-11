@@ -329,10 +329,10 @@ a{color:var(--blue-ink);font-weight:700}
 .mi.corner{width:3.8rem;flex:none}
 .mi.peekbox{width:5.5rem;margin:.8rem 0 -.45rem 1rem}
 .herotop{display:flex;align-items:flex-end;justify-content:space-between;gap:.6rem}
-.michi{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+.michi{transform-origin:50% 100%}.petbtn .michi{animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.025,.97)}}
 .michi .eyes{transform-box:fill-box;transform-origin:center}
-.michi .pup{transform-box:fill-box;transform-origin:center;transform:translate(var(--px,0px),var(--py,0px)) scale(var(--ps,1));transition:transform .18s ease-out}
+.michi .pup{transform-box:fill-box;transform-origin:center;transform:translate(var(--px,0px),var(--py,0px)) scale(var(--ps,1));transition:transform .18s cubic-bezier(.23,1,.32,1)}
 .michi.flip .pup{transform:translate(calc(-1*var(--px,0px)),var(--py,0px)) scale(var(--ps,1))}
 .michi.dil{--ps:1.55}
 .michi.dil .pup{transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
@@ -353,16 +353,16 @@ a{color:var(--blue-ink);font-weight:700}
 #welcome .wcat .michi{animation:none}
 @keyframes blink1{50%{transform:scaleY(.1)}}
 @keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}
-.michi .tail{transform-box:fill-box;transform-origin:0 100%;animation:wag 1.5s ease-in-out infinite alternate}
+.michi .tail{transform-box:fill-box;transform-origin:0 100%}.petbtn .michi .tail,#welcome .michi .tail{animation:wag 2s ease-in-out infinite alternate}
 @keyframes wag{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
-.michi.m-feliz{animation:hop .9s cubic-bezier(.3,.7,.4,1) infinite}
+.michi.m-feliz{animation:hop .9s cubic-bezier(.3,.7,.4,1) 2}
 @keyframes hop{0%,100%{transform:none}40%{transform:translateY(-9%) scale(.98,1.03)}}
 .michi .spark{transform-box:fill-box;transform-origin:center;animation:twinkle .9s ease-in-out infinite alternate}
 .michi .spark+.spark{animation-delay:.3s}
 @keyframes twinkle{from{transform:scale(.7) rotate(-12deg)}to{transform:scale(1.12) rotate(12deg)}}
-.michi.m-alerta{animation:jolt .6s ease both,breathe 3.2s ease-in-out .6s infinite}
+.michi.m-alerta{animation:jolt .6s ease both}
 @keyframes jolt{0%{transform:translateY(8%) scale(.94)}45%{transform:translateY(-7%)}75%{transform:rotate(-3deg)}100%{transform:none}}
-.michi .bang{transform-box:fill-box;transform-origin:50% 100%;animation:bang 1s ease-in-out infinite}
+.michi .bang{transform-box:fill-box;transform-origin:50% 100%;animation:bang 1s ease-in-out 3}
 @keyframes bang{50%{transform:scale(1.18) rotate(8deg)}}
 .michi .zz{animation:zz 2.6s ease-in-out infinite}
 .michi .zz+.zz{animation-delay:1.3s}
@@ -399,8 +399,8 @@ body.hide-cargar [data-tab=cargar],body.hide-cobros [data-tab=cobros],body.hide-
 .petbtn svg.m-feliz{width:99.3%}.petbtn svg.m-alerta{width:38.6%}.petbtn svg.m-sentado{width:77.3%}.petbtn svg.m-echado{width:90.5%}
 .petbtn:focus,.petbtn:focus-visible{outline:none}body.kbd .petbtn:focus-visible{outline:4px solid #1F6FEB;outline-offset:2px;border-radius:12px}
 .petbtn:active{cursor:grabbing}
-.petbtn.purr svg{animation:purr .12s linear 8}
-@keyframes purr{50%{transform:translateX(1.5px) rotate(.6deg)}}
+.petbtn.purr svg{animation:purr .16s ease-in-out 6}
+@keyframes purr{50%{transform:translateX(1px) rotate(.4deg)}}
 .hearts{position:absolute;inset:0;pointer-events:none}
 .hearts svg{position:absolute;width:1.6rem;height:1.6rem;animation:heart 1.1s ease-out forwards}
 @keyframes heart{from{transform:translateY(0) scale(.5);opacity:1}to{transform:translateY(-5rem) scale(1.1);opacity:0}}
