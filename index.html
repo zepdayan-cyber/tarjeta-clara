@@ -924,13 +924,7 @@ function upcoming(n){return model.subs.map(function(x){return {s:x,d:subNext(x)}
 function subRow(x,d,attr){var n=daysBetween(d,today0()),cls=n<=1?" now":n<=3?" soon":"";
   return '<button type="button" class="subrow'+cls+'" '+attr+'><span class="ic" style="background:'+icColor(x.name)+'" aria-hidden="true">'+esc((x.name.trim()[0]||"?").toUpperCase())+'</span>'+
    '<span class="tx"><b>'+esc(x.name)+'</b><small>'+whenText(n)+' · '+esc(sd(d))+' · '+esc(cardName(x.cardId))+'</small></span><span class="am">'+esc(amtText(x))+'</span></button>'}
-function subsPreview(){
-  if(!model.subs.length)return '<div class="card">'+mi("dormido","empty")+T('<h2>¿Pagas suscripciones?</h2><p>Te aviso antes de cada cobro.</p><button class="btn alt" data-tab="cobros">Agregar mis cobros</button></div>');
-  var h=T('<div class="card"><h2>Próximos cobros</h2>');
-  upcoming(3).forEach(function(u){h+=subRow(u.s,u.d,T('data-tab="cobros"'))});
-  return h+T('<button class="btn alt" data-tab="cobros">Ver todos mis cobros</button></div>')}
 function itabOf(){if(state.itab)return state.itab;return (state.card||!model.subs.length)?"pago":"cobros"}
-function thisMonthSubs(){var t=today0();return model.subs.map(function(x){return {s:x,d:subNext(x)}}).filter(function(u){return u.d.getFullYear()===t.getFullYear()&&u.d.getMonth()===t.getMonth()}).sort(function(a,b){return a.d-b.d})}
 function cardStatus(k){
   if(!k.data)return {tone:"soon",txt:T("Falta cargar su estado de cuenta")};
   var c=k.data,rec=recommended(c),due=effDue(c),n=daysBetween(due,today0());
@@ -943,20 +937,11 @@ function inicioTarjetas(){
   model.cards.forEach(function(k){var st=cardStatus(k);
     h+='<button type="button" class="subrow'+(st.tone?" "+st.tone:"")+'" data-a="pickgo" data-v="'+esc(k.id)+'"><span class="ic" style="background:'+icColor(k.name)+'" aria-hidden="true">'+esc((k.name.trim()[0]||"?").toUpperCase())+'</span><span class="tx"><b>'+esc(k.name)+'</b><small>'+esc(st.txt)+'</small></span><span class="am" aria-hidden="true">›</span></button>'});
   return h+T('<button class="btn alt" data-a="addcard2">＋ Agregar tarjeta</button></div>')}
-function inicioCobros(){
-  if(!model.subs.length)return subsPreview();
-  var list=thisMonthSubs(),t={PEN:0,USD:0},h=T('<div class="card hero"><h2>Este mes se te cobra</h2>');
-  if(!list.length){var nx=upcoming(1)[0];
-    h+=T('<p>No te cobran nada más este mes.</p><p class="hint">El siguiente:</p>')+subRow(nx.s,nx.d,T('data-tab="cobros"'))}
-  else{list.forEach(function(u){t[u.s.cur==="USD"?"USD":"PEN"]+=u.s.amount});
-    h+='<div class="big">'+totalsHtml(t)+'</div>';
-    list.forEach(function(u){h+=subRow(u.s,u.d,T('data-tab="cobros"'))})}
-  return h+T('<button class="btn alt" data-tab="cobros">Ver todos mis cobros</button><button class="btn alt" data-a="sadd" style="margin-top:.6rem">＋ Agregar cobro</button></div>')}
 function viewInicio(){var learn=T('<button class="btn alt" data-tab="aprender">Aprende lo básico</button>');
-  var A,foot="",B=viewMichi()+learn+forYouCard()+pushPrompt();
-  if(tabHidden("cargar"))A=tabHidden("cobros")?"":inicioCobros();
-  else if(!state.card&&model.subs.length&&!tabHidden("cobros"))A=inicioCobros();
-  else{var h=viewInicioCard(),i=h.lastIndexOf('<p class="foot">');if(i>-1){foot=h.slice(i);h=h.slice(0,i)}A=h;if(state.card&&model.subs.length&&!tabHidden("cobros"))B=inicioCobros()+B}
+  var A="",foot="",B=viewMichi()+learn+forYouCard()+pushPrompt();
+  if(!tabHidden("cargar")){
+    if(state.card){var h=viewInicioCard(),i=h.lastIndexOf('<p class="foot">');if(i>-1){foot=h.slice(i);h=h.slice(0,i)}A=h}
+    else if(activeCard())A=T('<div class="card"><h2>Falta cargar su estado de cuenta</h2><p>Ten a la mano tu estado de cuenta.</p><button class="btn" data-tab="cargar">Cargar mi estado de cuenta</button></div>')}
   if(!A)return pickerHtml()+B+foot;
   return pickerHtml()+'<div class="icols"><div class="icol">'+A+'</div><div class="icol">'+B+'</div></div>'+foot}
 
