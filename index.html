@@ -927,7 +927,7 @@ function amtText(x){return x.cur==="USD"?fmtUsd(x.amount):fmt(x.amount)}
 function subNextRaw(x){var t=today0();if(x.freq==="y"){var y=t.getFullYear(),d=mkDate(y,x.month,x.day);if(d<t)d=mkDate(y+1,x.month,x.day);return d}return nextDue(x.day)}
 function subNext(x){var d=subNextRaw(x);if(x.paid&&ymd(d)===x.paid)d=x.freq==="y"?mkDate(d.getFullYear()+1,x.month,x.day):mkDate(d.getFullYear(),d.getMonth()+1,x.day);return d}
 function subById(id){var r=null;model.subs.forEach(function(y){if(y.id===id)r=y});return r}
-function canMarkPaid(x){return !x.example&&!(x.paid&&ymd(subNextRaw(x))===x.paid)&&daysBetween(subNextRaw(x),today0())<=3}
+function canMarkPaid(x){return !x.example&&!(x.paid&&ymd(subNextRaw(x))===x.paid)&&daysBetween(subNextRaw(x),today0())===0}
 function markSubPaid(x){x.paid=ymd(subNextRaw(x));save()}
 function subOcc(x,n){var out=[],d=subNext(x);for(var i=0;i<n;i++){out.push(d);d=x.freq==="y"?mkDate(d.getFullYear()+1,x.month,x.day):mkDate(d.getFullYear(),d.getMonth()+1,x.day)}return out}
 function upcoming(n){return model.subs.map(function(x){return {s:x,d:subNext(x)}}).sort(function(a,b){return a.d-b.d}).slice(0,n)}
