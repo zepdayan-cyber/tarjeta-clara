@@ -581,8 +581,8 @@ body.dark .bubble,body.dark .rec,body.dark .note{color:var(--ink)}
 .cico{vertical-align:-.15em}
 .cgrid .day small .cico{width:.95em;height:.95em}
 .legend .cico{width:1.05em;height:1.05em}
-.lrow{display:flex;align-items:center;gap:.5rem}.lrow label{margin-bottom:0}
-.qterm{flex:none;min-width:3rem;min-height:3rem;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--primary);font-weight:800;font-size:1rem;cursor:pointer;margin-left:.4rem;vertical-align:middle;line-height:1}
+.lrow{display:flex;align-items:center;gap:.15rem;margin-top:.5rem}.lrow label{margin:0}
+.qterm{flex:none;width:3rem;height:3rem;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;color:var(--primary);font-weight:800;font-size:1rem;cursor:pointer;margin-left:.2rem;vertical-align:middle;line-height:1}.qterm .qc{width:2rem;height:2rem;border-radius:50%;border:2px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center}.lrow .qterm{margin:0 .1rem 0 -.5rem}
 .amt b .qterm{font-size:.95rem}
 .tq{display:flex;align-items:center;gap:.6rem;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:0 .9rem;margin:.2rem 0 1rem}
 .tq svg{flex:none;width:1.5rem;height:1.5rem;color:var(--muted)}
@@ -1057,7 +1057,7 @@ function updateSim(){var c=state.card,out=$("#simOut");if(!c||!out)return;
   else{tone="ok";ico=CHECK;msg=T('<b>Excelente.</b> Tu tarjeta queda en cero.')}
   out.innerHTML='<div class="tone '+tone+'"><span class="ico" aria-hidden="true">'+ico+'</span><div>'+msg+'</div></div>'}
 
-function field(id,lbl,hint,val,mode,term){return (term?'<div class="lrow"><label for="'+id+'">'+lbl+'</label>'+qHelp(term,lbl)+'</div>':'<label for="'+id+'">'+lbl+'</label>')+'<p class="hint" id="h_'+id+'">'+hint+'</p>'+
+function field(id,lbl,hint,val,mode,term){return (term?'<div class="lrow">'+qHelp(term,lbl)+'<label for="'+id+'">'+lbl+'</label></div>':'<label for="'+id+'">'+lbl+'</label>')+'<p class="hint" id="h_'+id+'">'+hint+'</p>'+
   '<input id="'+id+'" type="text" inputmode="'+(mode||"decimal")+'" autocomplete="off" aria-describedby="h_'+id+'" value="'+esc(val==null?"":val)+'">'}
 function cardsHeader(){
   if(!model.cards.length)return T('<h1>Mi estado de cuenta</h1>');
@@ -1656,7 +1656,7 @@ function fichaBody(x0){var x=tl(x0);return '<div class="frow">'+tic("q")+'<div><
   '<div class="frow fej">'+tic("e")+'<div><b class="flab">'+T("Ejemplo")+'</b><p>'+esc(x.e())+'</p></div></div>'+
   '<details class="fmas"><summary>'+T("Saber más")+'</summary><div class="body">'+(x.m?'<p>'+esc(x.m)+'</p>':'')+'<p><a href="'+SBS_URL+'" target="_blank" rel="noopener">'+T("SBS: La tarjeta de crédito")+'</a></p><p class="hint">'+T("Información general. Tu contrato y tu estado de cuenta mandan.")+'</p></div></details>'}
 function termBtn(x0){var x=tl(x0);return '<button type="button" class="tbtn" data-a="term" data-v="'+x0.id+'"><span class="tx"><b>'+esc(x.t)+'</b><small>'+esc(x.q)+'</small></span><span class="ch" aria-hidden="true">›</span></button>'}
-function qHelp(id,name){return '<button type="button" class="qterm" data-a="term" data-v="'+id+'" aria-label="'+T("¿Qué es ")+esc(name)+'?">?</button>'}
+function qHelp(id,name){return '<button type="button" class="qterm" data-a="term" data-v="'+id+'" aria-label="'+T("¿Qué es ")+esc(name)+'?"><span class="qc">?</span></button>'}
 function termResults(q){var r=termSearch(q);
   if(!normTxt(q))return '<h2 class="th">'+T("Lo más buscado")+'</h2><div class="tgrid">'+TOP_TERMS.map(function(id){var x=tl(termById(id));return '<button type="button" class="pk tpop" data-a="term" data-v="'+id+'">'+esc(x.t)+'</button>'}).join("")+'</div>'+
     '<h2 class="th">'+T("Todas las palabras")+'</h2>'+TERMS.slice().sort(function(a,b){return tl(a).t.localeCompare(tl(b).t,LANG)}).map(termBtn).join("");
