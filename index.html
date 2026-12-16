@@ -387,6 +387,7 @@ a{color:var(--blue-ink);font-weight:700}
 #toast.in{animation:toastIn .45s cubic-bezier(.2,1.3,.4,1) both}#toast.out{animation:toastOut .16s cubic-bezier(.23,1,.32,1) forwards}@keyframes toastOut{to{opacity:0;transform:translate(-50%,.75rem)}}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,1.5rem)}to{opacity:1;transform:translate(-50%,0)}}
 /* celebración al pagar */
+#fact:empty{display:none}
 #party.listo{display:grid;pointer-events:auto;cursor:pointer;background:var(--brand);animation:none}
 #party .lbox{display:flex;flex-direction:column;align-items:center;gap:.4rem;color:#fff;text-align:center;padding:1.5rem}
 #party .lmi{width:9rem}#party .lmi .michi{width:100%;height:auto}
@@ -628,8 +629,8 @@ h1 label{font:inherit}
 @media (min-width:700px){#tsheet{align-items:center}#tsheet .tsbox{border-radius:22px;border-bottom:2px solid var(--line)}}
 
 .moreb{margin-top:.2rem}
-@media (max-width:699px){.morebox:not(.open){display:none}.morebox.open{margin-top:1rem}}
-@media (min-width:700px){.moreb{display:none}}
+.morebox:not(.open){display:none}.morebox.open{margin-top:1rem}
+@media (min-width:700px){.moreb{max-width:24rem;margin:1rem auto 0}.morebox.open{columns:2;column-gap:1.2rem}.morebox.open>*{break-inside:avoid}}
 
 .streak{margin:.4rem 0 0;font-weight:800;color:var(--ok,#13804C);font-size:1rem}
 body.dark .streak{color:var(--ok)}
@@ -949,7 +950,8 @@ var pet=(function(){var o;try{o=JSON.parse(store.get("tc_pet")||"null")}catch(e)
 function petSave(){store.set("tc_pet",JSON.stringify(pet))}
 function loveHearts(lv){var n=Math.round(lv/20),h="";for(var i=0;i<5;i++)h+='<i class="'+(i<n?"on":"")+'"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21.2 10.6 20C5.4 15.3 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.8-8.6 11.5z" fill="currentColor"/></svg></i>';return h}
 function loveToday(){return pet.day===ymd(today0())?Math.min(100,pet.love):0}
-function factHtml(){if(pet.last<0)return T('<span class="bubble">Prrr…</span><p class="factx">Acaríciame y te cuento un dato.</p>');
+var petNow=false;
+function factHtml(){if(!petNow||pet.last<0)return "";
   return T('<span class="bubble">Prrr… ¿sabías que…?</span><p class="factx">')+esc(FACTS[pet.last])+'</p>'}
 var ECHADO_R=(function(){var m=MI.echado,i=m.indexOf(">")+1,j=m.lastIndexOf("</svg>");return m.slice(0,i).replace('class="michi m-echado"','class="michi m-echado flip"')+'<g transform="matrix(-1 0 0 1 3401.9 0)">'+m.slice(i,j)+"</g></svg>"})();
 function petPose(p){return p==="dormido"?MI.dormido:ECHADO_R}
@@ -961,14 +963,13 @@ function michiMood(){var worst=null,subN=null,subName="",has=false,t=today0();
   if(worst!==null&&worst<=5)return {p:"alerta",t:worst===0?T("¡Hoy vence tu pago!"):worst===1?T("¡Mañana vence tu pago!"):T("Se acerca tu pago.")};
   if(subN!==null)return {p:"alerta",t:(subN===0?T("Hoy"):T("Mañana"))+T(" te cobran ")+subName+"."};
   return {p:"feliz",t:T("¡Todo al día! Michi está feliz.")}}
-function viewMichi(){var lv=loveToday(),seen=pet.seen.slice().sort(function(a,b){return a-b});
-  var h=T('<h2 class="pethd">Cuida a Michi</h2>')+
-   T('<div class="card petroom"><button type="button" class="petbtn" id="petbtn" data-a="pet" aria-label="Acariciar a Michi">')+petPose(michiMood().p)+'</button><div class="hearts" id="hearts" aria-hidden="true"></div>'+
-   T('<div class="love"><span>Cariño de hoy</span><span class="lhearts" role="img" aria-label="Cariño de hoy: ')+lv+T(' por ciento"><span id="lbar">')+loveHearts(lv)+'</span></span></div>'+
+function michiExtra(){var seen=pet.seen.slice().sort(function(a,b){return a-b}),h=T('<p class="hint" id="petcount">Datos extra: <b>')+seen.length+T(' de ')+FACTS.length+'</b></p>';
+  if(seen.length)h+=T('<details><summary>Ver lo que ya aprendí</summary><div class="body"><ol class="learned">')+seen.map(function(i){return '<li>'+esc(FACTS[i])+'</li>'}).join("")+'</ol></div></details>';return h}
+function viewMichi(){var lv=loveToday();
+  var h=T('<div class="card petroom"><button type="button" class="petbtn" id="petbtn" data-a="pet" aria-label="Acariciar a Michi">')+petPose(michiMood().p)+'</button><div class="hearts" id="hearts" aria-hidden="true"></div>'+
+   T('<div class="love"><span class="lhearts" role="img" aria-label="Cariño de hoy: ')+lv+T(' por ciento"><span id="lbar">')+loveHearts(lv)+'</span></span></div>'+
    '<div class="moodbox"><span class="mood '+michiMood().p+'" id="petmood">'+esc(michiMood().t)+'</span></div></div>'+
-   '<div class="card factcard" id="fact" aria-live="polite">'+factHtml()+'</div>'+
-   T('<p class="hint" id="petcount">Datos extra: <b>')+seen.length+T(' de ')+FACTS.length+'</b></p>';
-  if(seen.length)h+=T('<details><summary>Ver lo que ya aprendí</summary><div class="body"><ol class="learned">')+seen.map(function(i){return '<li>'+esc(FACTS[i])+'</li>'}).join("")+'</ol></div></details>';
+   '<div class="card factcard" id="fact" aria-live="polite">'+factHtml()+'</div>';
   return '<section class="petsec">'+h+'</section>'}
 /* Michi vivo: mira tu dedo, parpadea y se le dilatan las pupilas */
 function michiDilate(ms){if(calm())return;var els=document.querySelectorAll(".michi");for(var i=0;i<els.length;i++)els[i].classList.add("dil");clearTimeout(michiDilate.h);michiDilate.h=setTimeout(function(){var e=document.querySelectorAll(".michi.dil");for(var i=0;i<e.length;i++)e[i].classList.remove("dil")},ms||1800)}
@@ -989,7 +990,7 @@ var michiEyes=(function(){var px=null,py=null,raf=0,idle=0,last=0;
   function yawn(){if(!calm())vis().forEach(function(v){var sv=v[0];if(!sv.classList.contains("m-dormido")||Math.random()<.4)return;sv.classList.remove("yawning");void sv.getBoundingClientRect();sv.classList.add("yawning")});setTimeout(yawn,6000+Math.random()*6000)}
   setTimeout(wander,1500);setTimeout(blink,2500);setTimeout(yawn,3500);
   return {start:function(){if(px!==null&&!raf)raf=requestAnimationFrame(look)}}})();
-function doPet(){var now=Date.now();if(doPet.t&&now-doPet.t<900)return;doPet.t=now;
+function doPet(){var now=Date.now();if(doPet.t&&now-doPet.t<900)return;doPet.t=now;petNow=true;
   var unseen=[];for(var i=0;i<FACTS.length;i++)if(pet.seen.indexOf(i)<0)unseen.push(i);
   var pool=unseen.length?unseen:FACTS.map(function(_,i){return i}).filter(function(i){return i!==pet.last});
   var k=pool[Math.floor(Math.random()*pool.length)];if(pet.seen.indexOf(k)<0)pet.seen.push(k);
@@ -1016,7 +1017,7 @@ function countUp(){if(calm()||hideMoney())return;document.querySelectorAll(".mon
 function stepper(steps){var h='<ol class="steps">';steps.forEach(function(x,i){h+='<li class="'+(x.done?'done':'')+'"><span class="dot" aria-hidden="true">'+(x.done?CHECK:i+1)+'</span><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></li>'});return h+'</ol>'}
 function heroZero(c){
   var usd=c.usd&&c.usd.deuda>0?' y '+fmtUsd(c.usd.deuda):'';
-  var h='<div class="card hero allok">'+mi("feliz","big")+
+  var h='<div class="card hero allok">'+
    T('<h1>¡Estás al día!</h1><p class="big2">Hoy no debes pagar nada.</p>');
   h+=T('<p>Llevas <b>')+fmt(c.deuda)+'</b>'+usd+T(' en compras nuevas.</p>');
   return h+(c.example?'':T('<button class="btn alt" data-tab="cargar">Subir otra foto o cambiar mis datos</button>'))+'</div>'}
@@ -1036,7 +1037,7 @@ function viewInicioCard(){
   var tone=zero||paid?"ok":n<=1?"bad":n<=5?"warn":"ok",label=zero?T("Sin pago este mes"):paid?T("Pagado"):n===0?T("¡Paga hoy!"):n===1?T("Paga mañana"):n<=5?T("Pronto"):T("Con tiempo"),mark=zero||paid?CHECK:n<=1?"!":n<=5?"•":CHECK;
   var demoBar=c.example?T('<div class="demo"><span class="chip tag">Datos de ejemplo</span><button class="btn small" data-tab="cargar">Usar mis datos</button></div>'):'';
   var recD=new Date(due.getFullYear(),due.getMonth(),due.getDate()-3),t0=today0();if(recD<t0)recD=t0;
-  var h=zero?demoBar+heroZero(c):(demoBar+'<div class="card hero"><div class="herotop">'+(!paid&&n<=1?'<span class="chip '+tone+T('" aria-label="Estado: ')+label+'"><span aria-hidden="true">'+mark+'</span> '+label+'</span>':'<span></span>')+mi(paid?"feliz":tone==="ok"?"sentado":"alerta","corner")+'</div>'+
+  var h=zero?demoBar+heroZero(c):(demoBar+'<div class="card hero">'+(!paid&&n<=1?'<div class="herotop"><span class="chip '+tone+T('" aria-label="Estado: ')+label+'"><span aria-hidden="true">'+mark+'</span> '+label+'</span></div>':'')+
    '<div class="pay"><div class="paytx">'+
    (paid?T('<small>Este mes</small><div class="money">¡Ya pagaste!</div><small>Revisa que aparezca en tu app del banco.</small>')+streakHtml():
    '<small>Paga</small><div class="money" data-v="'+rec+'">'+fmt(rec)+'</div>')+'</div></div>'+
@@ -1111,10 +1112,9 @@ function viewInicio(){INX={};var learn='<button type="button" class="tq tqbtn" d
   if(gk==="deuda"&&parts.plan)main="plan";else if(gk==="deuda"&&parts.sim)main="sim";else if(gk==="aprender")main="learn";else if(gk==="intereses"&&parts.explain)main="explain";else if(gk==="cobros"&&parts.push)main="push";else if(parts.sim)main="sim";else main="learn";
   var G=parts[main];parts[main]="";
   var scam=scamCard(),old60=ageGroup()==="mayor";if(old60){learn=learn+scam;scam=""}
-  var rest=parts.sim+parts.plan+parts.explain+(INX.montos||"")+parts.michi+parts.learn+scam+forYouCard()+parts.push+shareCard();
+  var rest=learn+G+parts.sim+parts.plan+parts.explain+(INX.montos||"")+michiExtra()+parts.learn+scam+forYouCard()+parts.push+shareCard();
   var more=T('<button type="button" class="btn alt moreb" data-a="more" aria-expanded="')+(state.more?"true":"false")+'">'+(state.more?T("Ver menos"):T("Ver más"))+'</button><div class="morebox'+(state.more?' open':'')+'">'+rest+'</div>';
-  if(!A)return pickerHtml()+'<div class="icols"><div class="icol">'+G+learn+'</div><div class="icol">'+more+'</div></div>'+foot;
-  return pickerHtml()+'<div class="icols"><div class="icol">'+A+G+learn+'</div><div class="icol">'+more+'</div></div>'+foot}
+  return pickerHtml()+'<div class="icols"><div class="icol">'+A+'</div><div class="icol">'+parts.michi+'</div></div>'+more+foot}
 
 function ring(n,tone){var r=44,C=+(2*Math.PI*r).toFixed(1),f=n<0?1:Math.max(.05,Math.min(1,n/30)),col={ok:"var(--good)",warn:"#FFB020",bad:"#FF4B4B"}[tone]||"var(--brand)";
   var mid=n<0?'<b class="rn">'+CHECK+'</b>':n===0?T('<b class="rn">HOY</b>'):'<b class="rn">'+n+'</b><small>'+(n===1?T('día'):T('días'))+'</small>';
