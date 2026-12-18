@@ -11,3 +11,26 @@ crons = ["0 * * * *"]
 [[kv_namespaces]]
 binding = "AVISOS"
 id = "e4457fe3bb404eaf8a896d0ec89337de"
+
+# Límite de intentos por IP (por minuto). Ver tooMany() en src/index.js.
+[[ratelimits]]
+name = "LIMITE_ESCRIBIR"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[[ratelimits]]
+name = "LIMITE_LEER"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+# «Probar aviso» manda una notificación: más estricto.
+[[ratelimits]]
+name = "LIMITE_PRUEBA"
+namespace_id = "1003"
+  [ratelimits.simple]
+  limit = 3
+  period = 60

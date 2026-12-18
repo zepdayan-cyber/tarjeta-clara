@@ -153,9 +153,30 @@ async function readBody(req, max = MAX_BODY) {
   return JSON.parse(t);
 }
 
+/* ---------- límite de intentos ----------
+   Cada IP tiene un tope por minuto (gratis, en Cloudflare). Así nadie puede
+   llamar miles de veces, gastar el plan gratis y apagar los avisos. */
+export async function tooMany(env, req, url) {
+  if (req.method === "OPTIONS") return false;
+  const ip = req.headers.get("CF-Connecting-IP") || "?";
+  const write = req.method === "POST";
+  const lim = write ? env.LIMITE_ESCRIBIR : env.LIMITE_LEER;
+  if (!lim) return false; // sin la regla configurada, no se bloquea a nadie
+  try {
+    const { success } = await lim.limit({ key: (write ? "w:" : "r:") + ip });
+    if (!success) return true;
+    if (write && url.pathname === "/test" && env.LIMITE_PRUEBA) {
+      const r = await env.LIMITE_PRUEBA.limit({ key: "t:" + ip });
+      if (!r.success) return true;
+    }
+  } catch (e) { /* si la regla falla, mejor dejar pasar */ }
+  return false;
+}
+
 async function handle(req, env) {
   const url = new URL(req.url);
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
+  if (await tooMany(env, req, url)) return json(req, { error: "demasiados intentos, espera un minuto" }, 429);
   if (req.method === "GET" && url.pathname === "/key") {
     const v = await getVapid(env);
     return json(req, { key: v.publicKey });
